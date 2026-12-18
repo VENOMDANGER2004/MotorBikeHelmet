@@ -95,7 +95,7 @@ export default function VideoAnalysis({file, onExit}) {
   }
   function download() {
     const {videoWidth:width,videoHeight:height}=video.current
-    const samples=frames.map(({time,detections})=>({time,detections:detections.map(d=>({...d,label:names[d.label]}))}))
+    const samples=frames.map(({time,detections})=>({time,detections:detections.map(({history,...d})=>({...d,label:names[d.label],trackLabel:names[d.trackLabel]}))}))
     const blob=new Blob([JSON.stringify({width,height,samplesPerSecond:3,samples},null,2)],{type:'application/json'})
     const link=document.createElement('a')
     link.href=URL.createObjectURL(blob)
@@ -146,6 +146,8 @@ export default function VideoAnalysis({file, onExit}) {
             {d.review && <small className="mono">Review</small>}
             <strong>{Math.round(d.confidence*100)}%</strong>
           </div>)}
+          {shown.detections.filter(d=>d.trackLabel!==d.label).map(d=>
+            <p className="track-note" key={d.track}>Check #{d.track}. The last few frames suggest “{names[d.trackLabel]}”.</p>)}
         </div>
         <p className="privacy">Brief events can fall between samples. Check the original clip before acting.</p>
       </>}

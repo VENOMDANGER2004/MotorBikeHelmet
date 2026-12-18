@@ -1,3 +1,4 @@
+import temporal from './temporalWeights.json' with {type:'json'}
 import weights from './trackWeights.json' with {type:'json'}
 
 // Match the video training features in evaluation/tracks.py. The distance uses
@@ -31,7 +32,15 @@ export function assignTracks(previous,current,counter) {
   }
   const detections=current.map(d=>{
     const match=matches.get(d)
-    return {...d,track:match?.track??counter++,review:d.review || Boolean(match && d.label!==match.label)}
+    const history=match?.history??[]
+    const value=d.label===0 ? d.confidence : -d.confidence
+    const mean=history.reduce((sum,x)=>sum+x,0)/Math.max(1,history.length)
+    const trackLabel=history.length ? Number(temporal[0]*value+temporal[1]*mean<0) : d.label
+    return {
+      ...d, track:match?.track??counter++, trackLabel,
+      history:[...history,value].slice(-3),
+      review:d.review || trackLabel!==d.label || Boolean(match && d.label!==match.label)
+    }
   })
   return {detections,counter}
 }

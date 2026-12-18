@@ -1,0 +1,4 @@
+Training windows by class (helmet / no helmet) 195 4
+Current and past weights [0.5026177487994372, 1.0167892128756197]
+Clip 1 {'reviewed': 31, 'raw correct': 31, 'temporal correct': 31}
+Clip 2 {'reviewed': 94, 'raw correct': 67, 'temporal correct': 63}

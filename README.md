@@ -24,6 +24,10 @@ Choose **Upload video** to open a browser-decodable clip, or **Video demo** to t
 
 The tracker links nearby detections across consecutive samples. An ID can change after a missed frame. A class change on the same track triggers review. Check the original clip for events between samples. Distant heads can disappear when a wide road scene is resized. Crop to the lane of interest for a closer view.
 
+In frame 8 of the sample, the single-frame detector changes its mind on rider #1. The video classifier still suggests a helmet. EdgeTrack keeps the original prediction visible, adds a review flag and includes both labels in the export.
+
+![Frame 8 shows a disagreement between the current frame and the preceding observations](docs/screenshots/09-review.jpg)
+
 ### Camera
 
 Choose **Use camera** and allow video access. The live view runs one pass per frame as fast as the device permits. **Freeze & check** stops the camera and sends the selected frame through the full still-image pipeline. **Stop camera**, hiding the tab or leaving the detector section releases the stream.
@@ -50,11 +54,11 @@ The mobile header folds the navigation into a menu. The input controls and model
 
 ## What changed in the model
 
-The original API expected a missing general-purpose YOLOv10 export. Its object classes did not distinguish helmet use. The repository now includes three ready-to-run ONNX files and a learned video tracker.
+The original API expected a missing general-purpose YOLOv10 export. Its object classes did not distinguish helmet use. The repository now includes three ready-to-run ONNX files, a learned video tracker and a classifier for sequences of frames.
 
 - **Photos** use YOLO11s and YOLOv8n on both the original and mirrored frame. The pipeline merges boxes, weights class evidence and discounts detections supported by fewer views.
 - **Review** uses a YOLO26n classifier fine-tuned on 3,131 labeled crops. It flags disagreements. Allowing the classifier to change labels reduced test mAP50 in our experiment.
-- **Video files** use YOLO11s and a logistic link model trained on consecutive detections from two clips. Camera mode uses YOLO11s alone.
+- **Video files** use YOLO11s and a logistic link model trained on consecutive detections from two clips. A second model trained on video helmet labels compares the current frame with up to three previous samples. Camera mode uses YOLO11s alone.
 
 ### Measured results
 
@@ -66,7 +70,7 @@ The original API expected a missing general-purpose YOLOv10 export. Its object c
 
 The photo comparison used 64 test images with 187 annotated heads. Precision, recall and F1 use a score threshold of 0.20. mAP50 averages both classes at an overlap threshold of 0.50. The test comparison informed the choice to keep the classifier advisory. There is no independent production benchmark.
 
-On two separate test clips, **98 of 125** manually reviewed head detections had the correct helmet label. The tracker made **86 correct links out of 89** on the selected detections. These figures exclude missed heads and ambiguous crops. [Reproduce the tests and inspect the limitations](docs/EVALUATION.md).
+On two separate test clips, **98 of 125** manually reviewed head detections had the correct helmet label. The tracker made **86 correct links out of 89** on the selected detections. The cross-frame classifier agreed with 94 of the 125 annotations, so it is advisory. These figures exclude missed heads and ambiguous crops. [Reproduce the tests and inspect the limitations](docs/EVALUATION.md).
 
 **Use for visual review only.** The model can miss people, confuse shadows or hair with helmets and detect bystanders. It cannot verify helmet fit, certification or chin-strap use. Never use its output alone for enforcement or safety decisions.
 
@@ -93,7 +97,7 @@ With preview running, use a second terminal for the browser suite. It uses a sim
 # Install a Playwright browser if system Chromium is unavailable
 npx playwright install chromium
 npm run test:browser
-# Refresh the eight screenshots
+# Refresh the screenshots
 CAPTURE=1 npm run test:browser
 ```
 

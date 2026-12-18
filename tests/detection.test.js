@@ -30,10 +30,19 @@ test('no vote from padding and no duplicate vote from a view',()=>{
 
 import {assignTracks} from '../src/tracks.js'
 test('video uses one-to-one links, flags class changes and restarts after gaps',()=>{
-  const first={box:[1,1,21,21],label:0,helmetScore:.9,review:false}
+  const first={box:[1,1,21,21],label:0,helmetScore:.9,confidence:.9,review:false}
   const previous=[{...first,track:2}]
   const next=assignTracks(previous,[{...first,label:1,helmetScore:.2},{...first,box:[140,140,160,160]}],3)
   assert.deepEqual(next.detections.map(d=>d.track),[2,3])
   assert(next.detections[0].review)
   assert.equal(assignTracks([], [first],next.counter).detections[0].track,4)
+})
+
+test('temporal disagreement flags a one-frame change without overwriting the frame label',()=>{
+  const head={box:[10,10,90,90],label:0,helmetScore:.9,confidence:.9,review:false}
+  const a=assignTracks([], [head], 1)
+  const b=assignTracks(a.detections,[{...head,label:1,helmetScore:0,confidence:.65}],a.counter)
+  assert.equal(b.detections[0].label,1)
+  assert.equal(b.detections[0].trackLabel,0)
+  assert.equal(b.detections[0].review,true)
 })

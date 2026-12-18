@@ -56,11 +56,18 @@ We used YOLO11s predictions and visually grouped the same heads across consecuti
 
 On the two test clips, 86 of 89 proposed links were correct among 86 annotated links. The resulting 96.6% precision and 100% recall are conditional on the reviewed detections. Helmet labels were correct on 98 of 125 reviewed detections (78.4%). Missing detections are outside that denominator. The clips have strongly different class distributions, and the annotations have not been independently reviewed. These small-sample results do not establish whole-video detection accuracy.
 
-[Video results](video-test.txt) · [Cached proposals](../evaluation/proposals)
+### Helmet classification across frames
+
+A separate bias-free linear model trains on helmet labels for contiguous windows of the two training videos. Its two inputs are the signed YOLO11s confidence on the current frame and the mean signed confidence of up to three prior observations of that head. Helmet is positive. Both classes receive equal total loss weight in a regularized least-squares fit. The training set had only 4 no-helmet windows versus 195 helmet windows. This imbalance limits generalization.
+
+Testing used the learned linker on **all** proposals in clips 1 and 2. On the 125 reviewed heads, the cross-frame classifier got 94 labels right (75.2%), compared with 98 (78.4%) for individual frames. EdgeTrack shows a warning on disagreements and retains the single-frame label. Video JSON includes both `label` and `trackLabel`. Links and label accuracy describe different tasks.
+
+[Temporal classifier output](video-labels.txt) · [Video results](video-test.txt) · [Cached proposals](../evaluation/proposals)
 
 ```sh
 # Retrain the link model and run both clip-level tests from the cached proposals
 python -m evaluation.tracks
+python -m evaluation.temporal
 
 # To regenerate proposals, extract the four original MP4 files into one directory
 python -m evaluation.video ../traffic-clips ../traffic-proposals

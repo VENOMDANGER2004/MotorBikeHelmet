@@ -1,0 +1,16 @@
+# Sources and notices
+
+## Website
+
+* [Unsloth Studio ImageDropzone](https://github.com/unslothai/unsloth/blob/d2962e61ca16312df11420f607c064c5517f6282/studio/frontend/src/components/image-dropzone.tsx) by Unsloth AI Inc., [AGPL-3.0-only](docs/licenses/AGPL-3.0.txt). The adaptation in `src/components/ImageDropzone.jsx` uses a browser file picker, FileReader and selection guards, adds a size limit, and omits native, cropping and gallery integrations. The GitHub and View source links provide the corresponding application source.
+* [React Bits Magnet](https://github.com/DavidHDev/react-bits/blob/b00cef80adb56762db207caf80dece9e4768de61/src/content/Animations/Magnet/Magnet.jsx) by David Haz. Included in this application under [MIT + Commons Clause](docs/licenses/React-Bits.md). No standalone redistribution of the component.
+* [React](https://github.com/facebook/react), [Motion](https://github.com/motiondivision/motion), [Lenis](https://github.com/darkroomengineering/lenis), [Three.js](https://github.com/mrdoob/three.js) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) are MIT licensed. [Lucide](https://lucide.dev/license) supplies interface icons.
+* Fonts are self-hosted using Fontsource. See the license texts for [Anton](docs/licenses/Anton.txt), [Manrope](docs/licenses/Manrope.txt) and [IBM Plex Mono](docs/licenses/IBM-Plex-Mono.txt).
+* The rider portrait and two-rider example are AI-generated illustrations created for this project. Neither was used for training or benchmark results. The rotating helmet is an original parametric mesh with custom shaders.
+
+## Models and data
+
+* [iam-tsr/yolov8n-helmet-detection](https://huggingface.co/iam-tsr/yolov8n-helmet-detection/tree/59b68b03b60314badb0c19ebcc3b95baa8241cf8) and [nnsohamnn/helmet-detection-yolo11](https://huggingface.co/nnsohamnn/helmet-detection-yolo11/tree/ce801e79e1642cfdab8b03ce5f02f639cc720fd6) list MIT on their model cards. Their helmet checkpoints were exported to FP32 ONNX. See the [MIT terms](docs/licenses/MIT.txt) and the source cards for attribution.
+* [Ultralytics](https://github.com/ultralytics/ultralytics) provides the YOLO architectures and [YOLO26n-cls starting weights](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-cls.pt). The classifier was adapted for two classes and fine-tuned here. The upstream [AGPL-3.0 terms](docs/licenses/AGPL-3.0.txt) and [Ultralytics licensing guidance](https://www.ultralytics.com/license) apply to Ultralytics materials. Check the applicable licenses before redistributing a derivative or embedding it in a closed product.
+* [Bike Helmet Detection Dataset by shravya11](https://huggingface.co/datasets/shravya11/bike-helmet-dataset/tree/a0b9f0348d2d4d93d1022783adfd4c74200a2fa5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We used the COCO split and extracted padded head crops. Source photographs are excluded from the repository.
+* [Helmet Detection Videos by tharunravilla](https://www.kaggle.com/datasets/tharunravilla/helmet-detection-videos), listed on Kaggle under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The browser sample is a cropped, muted and transcoded excerpt of 13105330. Video proposals, track labels and trained linking weights are in this repository.

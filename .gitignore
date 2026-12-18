@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pt
+.env*
+*.log
+test-results/
+.DS_Store
+.vercel_python_packages/

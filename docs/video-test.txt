@@ -1,0 +1,7 @@
+901 training pairs, 199 positive
+Test links: 86 correct / 89 predicted / 86 true
+Precision 0.966, recall 1.000, F1 0.983
+0 71 labeled, 67 correct helmet predictions on selected regions
+3 199 labeled, 190 correct helmet predictions on selected regions
+1 31 labeled, 31 correct helmet predictions on selected regions
+2 94 labeled, 67 correct helmet predictions on selected regions

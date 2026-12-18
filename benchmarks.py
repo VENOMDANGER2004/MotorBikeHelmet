@@ -1,52 +1,33 @@
-import time
-import cv2
-import numpy as np
-from ultralytics import YOLO
-import onnxruntime as ort
+"""Measure real end-to-end CPU inference after warm-up, excluding file I/O."""
+import argparse
+import statistics
+from pathlib import Path
+from time import perf_counter
+
+from PIL import Image
+from MotorBikeHelNoHelDetect import detect
 
 
-def generate_dummy_frames(num_frames=100, width=640, height=640):
-    """Generates random noise frames to simulate a video feed."""
-    return [np.random.randint(0, 255, (height, width, 3), dtype=np.uint8) for _ in range(num_frames)]
+def run(image, count, fast):
+    detect(image, fast)
+    samples = []
+    for _ in range(count):
+        start = perf_counter()
+        detect(image, fast)
+        samples.append(perf_counter() - start)
+    mode = 'Live' if fast else 'Photo'
+    print(f'{mode}: n={count}, median {statistics.median(samples)*1000:.1f} ms, '
+          f'{1/statistics.mean(samples):.2f} frames/s')
 
 
-def benchmark_pytorch(frames):
-    print("\n--- Benchmarking PyTorch (.pt) ---")
-    model = YOLO("yolov10n.pt")
-
-    start_time = time.time()
-    for frame in frames:
-        _ = model(frame, verbose=False)
-    total_time = time.time() - start_time
-
-    fps = len(frames) / total_time
-    print(f"Total Time for {len(frames)} frames: {total_time:.2f} seconds")
-    print(f"Average FPS: {fps:.2f}")
-    return fps
-
-
-def benchmark_onnx(frames):
-    print("\n--- Benchmarking ONNX (.onnx) ---")
-    # Using ONNX Runtime which is highly optimized for CPU/Edge inferencing
-    model = YOLO("yolov10n.onnx")
-
-    start_time = time.time()
-    for frame in frames:
-        _ = model(frame, verbose=False)
-    total_time = time.time() - start_time
-
-    fps = len(frames) / total_time
-    print(f"Total Time for {len(frames)} frames: {total_time:.2f} seconds")
-    print(f"Average FPS: {fps:.2f}")
-    return fps
-
-
-if __name__ == "__main__":
-    print("Generating 100 dummy frames for stress test...")
-    test_frames = generate_dummy_frames(100)
-
-    pt_fps = benchmark_pytorch(test_frames)
-    onnx_fps = benchmark_onnx(test_frames)
-
-    improvement = ((onnx_fps - pt_fps) / pt_fps) * 100
-    print(f"\n🚀 Performance Boost: ONNX is {improvement:.1f}% faster than PyTorch on this machine.")
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('image', type=Path, nargs='?', default=Path('public/street.webp'))
+    parser.add_argument('-n', type=int, default=10)
+    args = parser.parse_args()
+    if args.n < 1:
+        parser.error('n must be positive')
+    with Image.open(args.image) as source:
+        source.load()
+        for live in (True, False):
+            run(source, args.n, live)

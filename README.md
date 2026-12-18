@@ -1,0 +1,126 @@
+# EdgeTrack · Motorcycle helmet detection
+
+Check a still photo, a recorded video or a live camera feed in the browser. EdgeTrack draws boxes around candidate heads, labels helmet use and flags uncertain results for manual review. The website runs inference in a Web Worker using ONNX Runtime Web. Images and video stay on the device.
+
+[Deploy on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FVENOMDANGER2004%2FMotorBikeHelmet) · [Evaluation and training](docs/EVALUATION.md) · [Model and asset credits](THIRD_PARTY.md)
+
+![EdgeTrack orange cover with a black helmet and detection brackets](docs/screenshots/01-overview.jpg)
+
+**Launch detector** opens the tools. **Run demo** analyzes the two-rider example on your device. The opening rider and tracking graphic are illustrative. The results below come from running the detector.
+
+## Try the detector
+
+### Photos
+
+Choose **Upload image** or drop a JPEG, PNG or WebP on the upload button. The limit is 12 MiB and 24 megapixels. The percentage is a model score. A **Review** tag means weak evidence, disagreement or missing support across views. Download **JSON** for the original image dimensions, pixel boxes, labels, scores and review flags.
+
+![Two model-predicted boxes with a review flag on the unhelmeted rider](docs/screenshots/02-results.jpg)
+
+### Recorded video
+
+Choose **Upload video** to open a browser-decodable clip, or **Video demo** to try real traffic footage. The analyzer samples three frames per second of video. Processing time depends on the device and can exceed the clip duration. After analysis, play, step or scrub through the samples. **Video JSON** exports timestamps, frame dimensions and numbered tracks.
+
+![Video replay with a track number, frame controls and JSON export](docs/screenshots/08-video.jpg)
+
+The tracker links nearby detections across consecutive samples. An ID can change after a missed frame. A class change on the same track triggers review. Check the original clip for events between samples. Distant heads can disappear when a wide road scene is resized. Crop to the lane of interest for a closer view.
+
+### Camera
+
+Choose **Use camera** and allow video access. The live view runs one pass per frame as fast as the device permits. **Freeze & check** stops the camera and sends the selected frame through the full still-image pipeline. **Stop camera**, hiding the tab or leaving the detector section releases the stream.
+
+![Camera mode using Chromium's simulated camera in the automated browser test](docs/screenshots/03-camera.jpg)
+
+This screenshot uses Chromium's simulated camera. A physical webcam was not required for the test.
+
+### Interactive model
+
+The **3D view** link opens an original Three.js helmet. Drag it or focus the canvas and use the left and right arrow keys. Opening a step changes the viewing angle. The grid button toggles wireframe and the circular arrow resets rotation.
+
+![An interactive solid motorcycle helmet and the first explanation](docs/screenshots/04-model.jpg)
+
+![Wireframe mode reveals the visor, shell, vents and hinge geometry](docs/screenshots/05-wireframe.jpg)
+
+The website uses React, Motion for mask reveals, Lenis for scrolling, React Bits Magnet for the main action and a browser adaptation of Unsloth Studio's image dropzone. Reduced-motion preferences disable the animated scroll and entrances. The 3D viewer loads as its section approaches.
+
+### Mobile
+
+The mobile header folds the navigation into a menu. The input controls and model results stack below the preview.
+
+<img src="docs/screenshots/06-mobile.jpg" alt="Mobile overview showing the compact header and launch buttons" width="42%"> <img src="docs/screenshots/07-mobile-results.jpg" alt="Mobile detector showing the image, upload controls and results" width="42%">
+
+## What changed in the model
+
+The original API expected a missing general-purpose YOLOv10 export. Its object classes did not distinguish helmet use. The repository now includes three ready-to-run ONNX files and a learned video tracker.
+
+- **Photos** use YOLO11s and YOLOv8n on both the original and mirrored frame. The pipeline merges boxes, weights class evidence and discounts detections supported by fewer views.
+- **Review** uses a YOLO26n classifier fine-tuned on 3,131 labeled crops. It flags disagreements. Allowing the classifier to change labels reduced test mAP50 in our experiment.
+- **Video files** use YOLO11s and a logistic link model trained on consecutive detections from two clips. Camera mode uses YOLO11s alone.
+
+### Measured results
+
+| Detector | mAP50 | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| YOLOv8n | 58.4% | 73.8% | 64.7% | 68.9% |
+| YOLO11s | 70.3% | 88.8% | 72.2% | 79.6% |
+| Two models, two views | **80.0%** | 88.6% | **79.1%** | **83.6%** |
+
+The photo comparison used 64 test images with 187 annotated heads. Precision, recall and F1 use a score threshold of 0.20. mAP50 averages both classes at an overlap threshold of 0.50. The test comparison informed the choice to keep the classifier advisory. There is no independent production benchmark.
+
+On two separate test clips, **98 of 125** manually reviewed head detections had the correct helmet label. The tracker made **86 correct links out of 89** on the selected detections. These figures exclude missed heads and ambiguous crops. [Reproduce the tests and inspect the limitations](docs/EVALUATION.md).
+
+**Use for visual review only.** The model can miss people, confuse shadows or hair with helmets and detect bystanders. It cannot verify helmet fit, certification or chin-strap use. Never use its output alone for enforcement or safety decisions.
+
+## Run the website
+
+Use Node.js 22.12+ or Node.js 24 and npm. The lockfile and ONNX weights are included.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite. Camera access requires localhost or HTTPS. Use a current browser with WebAssembly SIMD, Web Workers and OffscreenCanvas. The first still-image analysis downloads approximately 56 MB of model data plus the WebAssembly runtime. The landing page does not load the models.
+
+```sh
+npm test
+npm run build
+npm run preview -- --port 4173 --strictPort
+```
+
+With preview running, use a second terminal for the browser suite. It uses a simulated camera and checks image errors, real inference, frame capture, video analysis, JSON downloads, WebGL rotation, navigation and responsive layouts.
+
+```sh
+# Install a Playwright browser if system Chromium is unavailable
+npx playwright install chromium
+npm run test:browser
+# Refresh the eight screenshots
+CAPTURE=1 npm run test:browser
+```
+
+### Vercel
+
+Import this repository into Vercel at the root. The checked-in configuration uses Vite, `npm run build` and the `dist` output directory. No server or API key is needed. An authenticated CLI can publish with `npx vercel --prod`. Keep the model files in `public/models` so the worker can fetch them from the same origin.
+
+## Optional Python tools
+
+Use Python 3.12 in a virtual environment. The local HTTP service accepts multipart images and is independent of the browser app.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python MotorBikeHelNoHelDetect.py public/street.webp
+python benchmarks.py -n 5
+python main.py
+```
+
+In another terminal, run `curl -F file=@public/street.webp http://127.0.0.1:9000/detect`. Append `?fast=true` for a single detector pass. The server rejects oversized or invalid images. Requests to this API send the selected file to the server.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python RealtimeVisionSys.py public/traffic.webm --headless
+python RealtimeVisionSys.py  # webcam with a local display
+```
+
+The OpenCV viewer runs single-frame detection. Browser video mode adds tracking and replay. The original Pygame phone-screen experiment is preserved separately in [examples/phone_aura.py](examples/phone_aura.py) and needs pygame and OpenCV.

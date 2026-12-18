@@ -1,50 +1,36 @@
-from fastapi import FastAPI, File, UploadFile
-import uvicorn
-import cv2
-import numpy as np
-from ultralytics import YOLO
+"""Optional local HTTP interface. The Vercel site runs its own browser worker."""
+from io import BytesIO
 
-app = FastAPI(title="EdgeTrack-API", description="Quantized YOLOv10 Microservice for Edge Nodes")
+from fastapi import FastAPI, HTTPException, UploadFile
+from PIL import Image, UnidentifiedImageError
 
-# Load the optimized ONNX model.
-# We add task="detect" to fix that warning you saw in the terminal!
-print("Loading optimized ONNX model...")
-model = YOLO("yolov10n.onnx", task="detect")
+from MotorBikeHelNoHelDetect import detect
+
+app = FastAPI(title='EdgeTrack', description='Motorcycle helmet detection with ONNX Runtime')
+MAX_BYTES = 12 * 1024 * 1024
 
 
-@app.post("/detect")
-async def detect_objects(file: UploadFile = File(...)):
-    """
-    Receives an image frame, runs the ONNX model, and returns JSON bounding boxes.
-    """
-    # 1. Read the uploaded image file into an OpenCV format
-    contents = await file.read()
-    nparr = np.frombuffer(contents, np.uint8)
-    img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-
-    # 2. Run inference using the optimized model
-    results = model(img)
-
-    # 3. Parse the results into a clean REST API JSON format
-    detections = []
-    for result in results:
-        boxes = result.boxes
-        for box in boxes:
-            # Extract coordinates, confidence, and class name
-            x1, y1, x2, y2 = box.xyxy[0].tolist()
-            conf = box.conf[0].item()
-            cls = int(box.cls[0].item())
-            class_name = model.names[cls]
-
-            detections.append({
-                "class": class_name,
-                "confidence": round(conf, 2),
-                "bbox": [round(x1), round(y1), round(x2), round(y2)]
-            })
-
-    return {"filename": file.filename, "detections": detections}
+@app.get('/health')
+def health():
+    return {'status': 'ok'}
 
 
-if __name__ == "__main__":
-    # Run the server on port 8000
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+@app.post('/detect')
+def detect_objects(file: UploadFile, fast: bool = False):
+    content = file.file.read(MAX_BYTES+1)
+    if len(content) > MAX_BYTES:
+        raise HTTPException(413, 'Maximum file size is 12 MiB.')
+    try:
+        with Image.open(BytesIO(content), formats=('JPEG', 'PNG', 'WEBP')) as image:
+            if image.width*image.height > 24_000_000:
+                raise HTTPException(413, 'Maximum resolution is 24 megapixels.')
+            image.load()
+    except (OSError, UnidentifiedImageError, SyntaxError, ValueError, Image.DecompressionBombError):
+        raise HTTPException(422, 'Expected a valid JPEG, PNG or WebP image.') from None
+    return {'filename': file.filename, 'detections': detect(image, fast)}
+
+
+if __name__ == '__main__':
+    import uvicorn
+
+    uvicorn.run(app, host='127.0.0.1', port=9000)

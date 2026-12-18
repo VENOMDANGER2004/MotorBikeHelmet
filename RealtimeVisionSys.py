@@ -1,138 +1,52 @@
+"""Review a camera or a recorded video locally. Press Q or Escape to close."""
+import argparse
+from pathlib import Path
+
 import cv2
-import numpy as np
-import pygame
-import sys
+from PIL import Image
 
-# ==========================================
-# 1. CONFIGURATION & SETUP
-# ==========================================
-WIDTH, HEIGHT = 800, 600
-NUM_PARTICLES = 6000  # Dense, but contained
-
-pygame.init()
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Contained Holographic Aura")
-clock = pygame.time.Clock()
-
-cap = cv2.VideoCapture(0)
-cap.set(cv2.CAP_PROP_FRAME_WIDTH, WIDTH)
-cap.set(cv2.CAP_PROP_FRAME_HEIGHT, HEIGHT)
-
-# ==========================================
-# 2. THE CONTAINED PHYSICS ENGINE
-# ==========================================
-# Columns: [x, y, vx, vy, lifespan, max_lifespan]
-particles = np.zeros((NUM_PARTICLES, 6))
-
-particle_layer = pygame.Surface((WIDTH, HEIGHT))
-particle_layer.fill((0, 0, 0))
-
-fade_layer = pygame.Surface((WIDTH, HEIGHT))
-fade_layer.fill((0, 0, 0))
-# 45/255: Faster fade so the light doesn't stretch too far across the room
-fade_layer.set_alpha(45)
-
-time_step = 0.0
+from MotorBikeHelNoHelDetect import detect
 
 
-def emit_contained_aura(xs, ys, num_to_spawn=400):
-    """Spawns particles that stay glued to the phone's shape"""
-    dead_mask = particles[:, 4] <= 0
-    dead_indices = np.where(dead_mask)[0]
+def run(path=None, display=True):
+    stream = cv2.VideoCapture(str(path) if path else 0)
+    if not stream.isOpened():
+        stream.release()
+        raise OSError('Could not open the video or camera')
+    stride = max(1, round(stream.get(cv2.CAP_PROP_FPS)/3)) if path else 1
+    frame_index = 0
+    try:
+        while stream.grab():
+            current = frame_index
+            frame_index += 1
+            if current % stride:
+                continue
+            ok, frame = stream.retrieve()
+            if not ok:
+                break
+            image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            rows = detect(image, fast=True)
+            print(current, [(r['class'], round(r['confidence'], 2)) for r in rows])
+            if not display:
+                continue
+            for row in rows:
+                x, y, r, b = map(round, row['bbox'])
+                color = (118, 255, 180) if row['class'] == 'helmet' else (34, 97, 255)
+                label = f"{row['class']} {row['confidence']:.0%}"
+                cv2.rectangle(frame, (x, y), (r, b), color, 2)
+                cv2.putText(frame, label, (x, max(20, y-6)), cv2.FONT_HERSHEY_SIMPLEX, .6, color, 2)
+            cv2.imshow('EdgeTrack', frame)
+            if cv2.waitKey(1) & 255 in (27, ord('q')):
+                break
+    finally:
+        stream.release()
+        if display:
+            cv2.destroyAllWindows()
 
-    if len(dead_indices) > 0 and len(xs) > 0:
-        spawn_count = min(num_to_spawn, len(dead_indices))
-        spawn_idx = dead_indices[:spawn_count]
 
-        # Spawn perfectly on the phone screen mask
-        random_indices = np.random.randint(0, len(xs), spawn_count)
-
-        particles[spawn_idx, 0] = xs[random_indices]
-        particles[spawn_idx, 1] = ys[random_indices]
-
-        # ⚡ VELOCITY CHANGE: Barely any movement. They just vibrate slightly.
-        particles[spawn_idx, 2] = np.random.uniform(-0.5, 0.5, spawn_count)
-        particles[spawn_idx, 3] = np.random.uniform(-1.5, 0.5, spawn_count)  # Tiny upward bias
-
-        # ⚡ LIFESPAN CHANGE: Extremely short. They die before they can float away.
-        lifespans = np.random.uniform(10, 25, spawn_count)
-        particles[spawn_idx, 4] = lifespans
-        particles[spawn_idx, 5] = lifespans
-
-
-# ==========================================
-# 3. THE MAIN RENDER LOOP
-# ==========================================
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-
-    ret, frame = cap.read()
-    if not ret: continue
-
-    frame = cv2.flip(frame, 1)
-
-    # --- A. DRAW THE WEBCAM FEED ---
-    dark_frame = cv2.convertScaleAbs(frame, alpha=0.5, beta=0)
-    rgb_frame = cv2.cvtColor(dark_frame, cv2.COLOR_BGR2RGB)
-    rgb_frame = np.swapaxes(rgb_frame, 0, 1)
-    frame_surface = pygame.surfarray.make_surface(rgb_frame)
-    screen.blit(pygame.transform.scale(frame_surface, (WIDTH, HEIGHT)), (0, 0))
-
-    # --- B. SHAPE-TRACKING THE PHONE SCREEN ---
-    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    blurred = cv2.GaussianBlur(gray, (15, 15), 0)
-
-    _, bright_mask = cv2.threshold(blurred, 235, 255, cv2.THRESH_BINARY)
-    ys, xs = np.where(bright_mask > 0)
-
-    if len(xs) > 15:
-        emit_contained_aura(xs, ys, num_to_spawn=400)
-
-    # --- C. UPDATE PHYSICS (HIGH FRICTION) ---
-    time_step += 0.05
-    active_mask = particles[:, 4] > 0
-
-    active_x = particles[active_mask, 0]
-    active_y = particles[active_mask, 1]
-
-    # Very subtle magnetic wobble (no wild swirling)
-    particles[active_mask, 2] += np.sin(active_y * 0.1 + time_step) * 0.1
-    particles[active_mask, 3] += np.cos(active_x * 0.1 - time_step) * 0.1
-
-    # ⚡ HIGH FRICTION: Forces particles to stop moving almost immediately
-    particles[active_mask, 2] *= 0.80
-    particles[active_mask, 3] *= 0.80
-
-    particles[active_mask, 0] += particles[active_mask, 2]
-    particles[active_mask, 1] += particles[active_mask, 3]
-    particles[active_mask, 4] -= 1  # Fast aging
-
-    # --- D. RENDER THE TOUCHDESIGNER FEEDBACK LOOP ---
-    particle_layer.blit(fade_layer, (0, 0))
-
-    for p in particles[active_mask]:
-        ratio = max(0.0, min(1.0, p[4] / p[5]))
-
-        # Color: Intense Electric Cyan fading to Deep Blue
-        r = int(100 * ratio)
-        g = int(220 * ratio)
-        b = 255
-
-        r = max(0, min(255, r))
-        g = max(0, min(255, g))
-
-        # Micro-dots for a high-res look
-        radius = 2 if ratio > 0.5 else 1
-
-        pygame.draw.circle(particle_layer, (r, g, b), (int(p[0]), int(p[1])), radius)
-
-    screen.blit(particle_layer, (0, 0), special_flags=pygame.BLEND_ADD)
-
-    pygame.display.flip()
-    clock.tick(60)
-
-cap.release()
-pygame.quit()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('video', type=Path, nargs='?')
+    parser.add_argument('--headless', action='store_true')
+    args = parser.parse_args()
+    run(args.video, not args.headless)

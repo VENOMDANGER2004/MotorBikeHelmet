@@ -1,0 +1,20 @@
+8n
+mAP50 0.5838 (helmet 0.6965, no helmet 0.4710)
+0.20: TP 121, FP 43, FN 66, P 0.738, R 0.647, F1 0.689
+0.30: TP 111, FP 34, FN 76, P 0.766, R 0.594, F1 0.669
+11s
+mAP50 0.7029 (helmet 0.8312, no helmet 0.5747)
+0.20: TP 135, FP 17, FN 52, P 0.888, R 0.722, F1 0.796
+0.30: TP 133, FP 14, FN 54, P 0.905, R 0.711, F1 0.796
+11s + experimental rescoring
+mAP50 0.6951 (helmet 0.8186, no helmet 0.5716)
+0.20: TP 132, FP 16, FN 55, P 0.892, R 0.706, F1 0.788
+0.30: TP 129, FP 10, FN 58, P 0.928, R 0.690, F1 0.791
+fusion (production)
+mAP50 0.8002 (helmet 0.9102, no helmet 0.6902)
+0.20: TP 148, FP 19, FN 39, P 0.886, R 0.791, F1 0.836
+0.30: TP 136, FP 13, FN 51, P 0.913, R 0.727, F1 0.810
+fusion + experimental rescoring
+mAP50 0.7908 (helmet 0.9114, no helmet 0.6703)
+0.20: TP 146, FP 18, FN 41, P 0.890, R 0.781, F1 0.832
+0.30: TP 134, FP 9, FN 53, P 0.937, R 0.717, F1 0.812

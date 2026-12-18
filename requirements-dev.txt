@@ -1,0 +1,9 @@
+-r requirements.txt
+httpx>=0.28,<0.30
+pytest>=8,<10
+torch==2.6.0
+torchvision==0.21.0
+ultralytics==8.4.245
+onnx==1.19.1
+scipy>=1.13,<2
+opencv-python>=4.10,<6

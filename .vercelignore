@@ -1,0 +1,11 @@
+.venv
+__pycache__
+.pytest_cache
+docs
+tests
+*.py
+*.pt
+*.txt
+*.md
+evaluation
+.vercel_python_packages/

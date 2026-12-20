@@ -1,24 +1,42 @@
 # EdgeTrack · Motorcycle helmet detection
 
+[Open the deployed detector](https://fleet-gold-igg4ucn.tmp.now/#detector) · [Download the continuous demo](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-detected.mp4) · [Download the raw video](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-raw.mp4)
+
+The deployed detector currently runs the earlier release. The two MP4 links and the instructions below cover the latest version on GitHub.
+
 Check a still photo, a recorded video or a live camera feed in the browser. EdgeTrack draws boxes around candidate heads, labels helmet use and flags uncertain results for manual review. The website runs inference in a Web Worker using ONNX Runtime Web. Images and video stay on the device.
 
 [Deploy on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FVENOMDANGER2004%2FMotorBikeHelmet) · [Evaluation and training](docs/EVALUATION.md) · [Model and asset credits](THIRD_PARTY.md)
 
 ![EdgeTrack orange cover with a black helmet and detection brackets](docs/screenshots/01-overview.jpg)
 
-**Launch detector** opens the tools. **Run demo** analyzes the two-rider example on your device. The opening rider and tracking graphic are illustrative. The results below come from running the detector.
+Choose **Watch demo** to play the road footage or **Launch detector** to analyze your own media. The cover illustration is separate from the model predictions.
+
+## Continuous video demo
+
+The **On the road** player shows 15 seconds of real traffic. YOLO11s analyzed every frame in advance. The two silent MP4s share the same 450 frames at 30 fps. You can play the demo without downloading any models.
+
+1. Choose **Detections** to see the predicted helmet status and confidence. Green means helmet and orange means no helmet. A box can disappear if the model misses a head.
+2. Pause or seek, then choose **Raw video**. The player switches to the same moment without overlays. You can also switch during playback.
+3. Choose **Download** to save the selected MP4, or **Try your own clip** to open the local analyzer.
+
+| Detections | Raw video |
+| --- | --- |
+| [![Model scores over seven head detections](docs/screenshots/10-detections.jpg)](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-detected.mp4) | [![The same road frame with the detection overlay removed](docs/screenshots/11-raw.jpg)](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-raw.mp4) |
+
+The demo uses a cropped excerpt from one of the tracker training videos. It illustrates the single-frame detector and is excluded from the held-out video results. The detector produced 1,819 boxes across the sequence. A rider can appear in many frames, and some boxes cover pedestrians or background objects. [Source and license](THIRD_PARTY.md#models-and-data).
 
 ## Try the detector
 
 ### Photos
 
-Choose **Upload image** or drop a JPEG, PNG or WebP on the upload button. The limit is 12 MiB and 24 megapixels. The percentage is a model score. A **Review** tag means weak evidence, disagreement or missing support across views. Download **JSON** for the original image dimensions, pixel boxes, labels, scores and review flags.
+Choose **Run sample** for the illustrated two-rider example. To check your own JPEG, PNG or WebP, select **Upload image** or drop a file on the button. The limit is 12 MiB and 24 megapixels. The percentage is a model score. A **Review** tag means weak evidence, disagreement or missing support across views. Download **JSON** for the original image dimensions, pixel boxes, labels, scores and review flags.
 
 ![Two model-predicted boxes with a review flag on the unhelmeted rider](docs/screenshots/02-results.jpg)
 
 ### Recorded video
 
-Choose **Upload video** to open a browser-decodable clip, or **Video demo** to try real traffic footage. The analyzer samples three frames per second of video. Processing time depends on the device and can exceed the clip duration. After analysis, play, step or scrub through the samples. **Video JSON** exports timestamps, frame dimensions and numbered tracks.
+Choose **Upload video** to open a browser-decodable clip, or **Analyze clip** to run inference on a short traffic sample. The analyzer samples three frames per second of video. Processing time depends on the device and can exceed the clip duration. After analysis, play, step or scrub through the samples. **Video JSON** exports timestamps, frame dimensions and numbered tracks.
 
 ![Video replay with a track number, frame controls and JSON export](docs/screenshots/08-video.jpg)
 
@@ -48,9 +66,9 @@ The website uses React, Motion for mask reveals, Lenis for scrolling, React Bits
 
 ### Mobile
 
-The mobile header folds the navigation into a menu. The input controls and model results stack below the preview.
+The mobile menu links directly to the video demo. The raw and labeled views share a player. In the detector, inputs and results stack below the preview.
 
-<img src="docs/screenshots/06-mobile.jpg" alt="Mobile overview showing the compact header and launch buttons" width="42%"> <img src="docs/screenshots/07-mobile-results.jpg" alt="Mobile detector showing the image, upload controls and results" width="42%">
+<img src="docs/screenshots/06-mobile.jpg" alt="Mobile overview showing the compact header and launch buttons" width="31%"> <img src="docs/screenshots/12-mobile-video.jpg" alt="Mobile demo with the raw and detection controls above the video" width="31%"> <img src="docs/screenshots/07-mobile-results.jpg" alt="Mobile detector showing the image, upload controls and results" width="31%">
 
 ## What changed in the model
 
@@ -91,7 +109,7 @@ npm run build
 npm run preview -- --port 4173 --strictPort
 ```
 
-With preview running, use a second terminal for the browser suite. It uses a simulated camera and checks image errors, real inference, frame capture, video analysis, JSON downloads, WebGL rotation, navigation and responsive layouts.
+With preview running, use a second terminal for the browser suite. It uses a simulated camera and checks image errors, real inference, frame capture, continuous MP4 playback, switching views, video analysis, JSON downloads, WebGL rotation, navigation and responsive layouts.
 
 ```sh
 # Install a Playwright browser if system Chromium is unavailable
@@ -126,5 +144,7 @@ python -m pytest -q
 python RealtimeVisionSys.py public/traffic.webm --headless
 python RealtimeVisionSys.py  # webcam with a local display
 ```
+
+With the development dependencies and FFmpeg with libx264 installed, run `python -m evaluation.render_demo` to recreate the labeled MP4 from `public/traffic-raw.mp4`. Both clips are 960 × 960. The script runs the included YOLO11s ONNX model on every decoded frame and retains the original timing.
 
 The OpenCV viewer runs single-frame detection. Browser video mode adds tracking and replay. The original Pygame phone-screen experiment is preserved separately in [examples/phone_aura.py](examples/phone_aura.py) and needs pygame and OpenCV.

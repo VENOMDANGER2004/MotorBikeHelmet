@@ -32,7 +32,7 @@ function Results({result,live}) {
   </div>
 }
 
-export default function Detector({demo}) {
+export default function Detector() {
   const section=useRef(null), worker=useRef(null), video=useRef(null), stream=useRef(null)
   const generation=useRef(0)
   const picker=useRef(null)
@@ -159,9 +159,6 @@ export default function Detector({demo}) {
   }
 
   useEffect(()=>{
-    if(demo) scan(sample)
-  },[demo])
-  useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting && live) reset()
     })
@@ -208,7 +205,7 @@ export default function Detector({demo}) {
           </div>
           {busy || result ? <button className="plain" onClick={reset}><RotateCcw size={16}/>{busy?'Cancel':'Reset'}</button>
             : <div className="examples"><button className="plain" onClick={()=>scan(sample)}><Play size={15} fill="currentColor"/>Run sample</button>
-              <button className="plain" onClick={()=>openVideo(true)}><Film size={16}/>Video demo</button></div>}
+              <button className="plain" onClick={()=>openVideo(true)}><Film size={16}/>Analyze clip</button></div>}
         </>}
         {error && <p className="error" role="alert">{error}</p>}
         <div aria-live={live?'off':'polite'}>

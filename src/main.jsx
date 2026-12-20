@@ -5,6 +5,7 @@ import Lenis from 'lenis'
 import { ArrowUpRight, ArrowDown, ArrowUp, Github, Menu, X, Play, Box, Plus, Minus } from 'lucide-react'
 import Magnet from './components/Magnet'
 import Detector from './components/Detector'
+import VideoDemo, { playDemo } from './components/VideoDemo'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import 'lenis/dist/lenis.css'
@@ -12,7 +13,7 @@ import './style.css'
 
 const Helmet = lazy(() => import('./components/Helmet'))
 const repo = 'https://github.com/VENOMDANGER2004/MotorBikeHelmet'
-const sections = [['overview', 'Overview'], ['detector', 'Detector'], ['how', 'How it works']]
+const sections = [['overview', 'Overview'], ['detector', 'Detector'], ['video', 'Video demo'], ['how', 'How it works']]
 const ease = [0.22, 1, 0.36, 1]
 
 function Logo() {
@@ -83,8 +84,8 @@ function Hero({ runDemo }) {
           <Magnet padding={26} magnetStrength={5} maxOffset={7} disabled={reduced}>
             <a href="#detector" className="pill primary">Launch detector <ArrowUpRight size={21}/></a>
           </Magnet>
-          <a className="demo" href="#detector" onClick={runDemo}>
-            <span className="circle"><Play size={14} fill="currentColor"/></span>Run demo
+          <a className="demo" href="#video" onClick={runDemo}>
+            <span className="circle"><Play size={14} fill="currentColor"/></span>Watch demo
           </a>
         </div>
       </div>
@@ -132,7 +133,7 @@ function Method() {
 
 function App() {
   const reduced = useReducedMotion()
-  const [demo, setDemo] = useState(0)
+  const player = useRef(null)
   useEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1))
     if (target) target.scrollIntoView()
@@ -142,8 +143,9 @@ function App() {
   }, [reduced])
   return <MotionConfig reducedMotion="user">
     <main>
-      <Hero runDemo={() => setDemo(v => v + 1)}/>
-      <Detector demo={demo}/>
+      <Hero runDemo={() => playDemo(player.current)}/>
+      <Detector/>
+      <VideoDemo player={player}/>
       <Method/>
     </main>
     <footer><Logo/><a href={repo} target="_blank" rel="noreferrer">View source <ArrowUpRight size={16}/></a>

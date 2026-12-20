@@ -1,0 +1,50 @@
+.road {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 7vw;
+  padding-block: clamp(54px, 6vw, 112px);
+}
+.road h2 { margin-bottom: .32em }
+.road-copy > p { max-width: 41ch; font-size: clamp(17px, 1.36vw, 24px); letter-spacing: -.025em }
+.road-copy > p.explain { font-size: clamp(14px, 1.06vw, 18px); color: #514f47; max-width: 53ch; line-height: 1.65 }
+.modes, .modes button, .road-key, .road-key span, .road-links, .road-links a, .road-meta {
+  display: flex; align-items: center;
+}
+.modes { border: 1px solid #11110f66; border-radius: 40px; padding: 4px; width: fit-content; margin-block: 32px }
+.modes button {
+  border-radius: 32px; font-size: clamp(14px, 1.06vw, 18px); font-weight: 750; letter-spacing: -.02em;
+  gap: .6em; justify-content: center; padding: .85em 1.45em;
+}
+.modes button[aria-pressed=true] { background: var(--ink); color: var(--cream) }
+.modes button:hover { background: var(--orange); color: var(--ink) }
+.road-key, .road-links { gap: 24px; font-size: clamp(14px, 1vw, 18px); font-weight: 750; flex-wrap: wrap }
+.road-key { margin-bottom: 10px }
+.road-key span, .road-links a { gap: 8px }
+.road-key .dot { box-shadow: 0 0 0 1px #11110f88; width: 11px; height: 11px }
+.road-links { margin-top: 28px; row-gap: 14px }
+.road-links a { border-bottom: 1px solid; padding-bottom: 3px }
+.road-links a:hover { border-color: var(--orange) }
+.road-media { width: 100%; min-width: 0; max-width: max(520px, 73svh); justify-self: center }
+.road-player { position: relative; overflow: hidden; border-radius: 12px; background: #111; aspect-ratio: 1 }
+.road-player video { display: block; width: 100%; height: 100%; object-fit: contain }
+.road-player button {
+  position: absolute; inset: 0; margin: auto; background: var(--orange); color: var(--ink);
+  display: grid; place-items: center; border-radius: 50%; width: clamp(60px, 6vw, 94px); aspect-ratio: 1;
+  padding-left: 4px; box-shadow: 0 2px 24px #1114; transition: .2s;
+}
+.road-player button:hover { background: var(--cream); transform: scale(1.07) }
+.road-meta { margin-top: 12px; justify-content: space-between }
+@media (max-width: 900px) {
+  .modes button { padding-inline: .95em }
+  .road { gap: 4vw }
+}
+@media (max-width: 760px) {
+  .road { grid-template-columns: minmax(0,1fr); gap: 0 }
+  .road-copy { display: contents }
+  .road-media { grid-row: 5; margin-bottom: 22px }
+  .modes { margin: 20px 0 14px; width: 100% }
+  .modes button { flex: 1; padding-inline: 3px; font-size: 13px; gap: 6px }
+  .road-links { margin-top: 20px; font-size: 13px; gap: 14px }
+  .road-copy > p { font-size: 15px }
+}

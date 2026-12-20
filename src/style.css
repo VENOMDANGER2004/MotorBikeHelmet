@@ -189,6 +189,12 @@ footer a { gap: 8px }
   .leader { width: 17% }
   .method { gap: 2vw }
 }
+@media(min-width: 761px) and (max-width: 875px) {
+  nav { gap: 24px }
+  nav a { font-size: 13px }
+  .logo { font-size: 23px }
+  .github { padding-inline: 15px }
+}
 @media(max-width: 760px) {
   :root { --pad: 6vw; --head: 68px }
   header { gap: 12px }
@@ -226,6 +232,12 @@ footer a { gap: 8px }
   h2 { font-size: 13vw }
   footer { gap:16px; flex-wrap:wrap }
   footer .logo { width:100% }
+}
+@media(max-width: 360px) {
+  .actions { gap: 3vw }
+  .primary, .demo { font-size: 12px; white-space: nowrap }
+  .primary { padding-inline: 1em; gap: .6em }
+  .demo { gap: .4em }
 }
 @media(prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none!important; transition: none!important }

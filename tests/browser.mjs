@@ -28,8 +28,15 @@ async function ready() {
 
 try {
   await page.goto(url)
+  await page.locator('h1').waitFor()
+  assert.equal(await page.evaluate(()=>scrollY),0,'Homepage opens at the top')
+  await page.evaluate(()=>window.scrollTo(0,window.innerHeight))
+  assert(await page.evaluate(()=>scrollY>0))
+  await page.reload()
+  await page.locator('h1').waitFor()
   await page.evaluate(()=>document.fonts.ready)
   await page.waitForTimeout(1450)
+  assert.equal(await page.evaluate(()=>scrollY),0,'Reload opens at the top')
   assert.equal(requests.some(req=>req.url().includes('.onnx')),false)
   await shot('01-overview')
   assert.equal(requests.some(req=>req.url().endsWith('.mp4')),false,'Demo videos load on demand')
@@ -140,6 +147,7 @@ try {
   await page.goto('about:blank')
   await page.goto(url)
   await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await page.evaluate(()=>scrollY),0,'Mobile homepage opens at the top')
   await shot('06-mobile')
   await button('Open menu').click()
   await page.locator('nav').getByText('Video demo').click()

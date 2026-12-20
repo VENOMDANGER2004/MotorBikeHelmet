@@ -1,5 +1,6 @@
 {
   "name": "edgetrack-helmet",
+  "homepage": "https://edgetrack-helmet.vercel.app/",
   "version": "1.0.0",
   "private": true,
   "type": "module",

@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState, useRef, lazy, Suspense } from 'react'
+import { useEffect, useLayoutEffect, useState, useRef, lazy, Suspense } from 'react'
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import Lenis from 'lenis'
 import { ArrowUpRight, ArrowDown, ArrowUp, Github, Menu, X, Play, Box, Plus, Minus } from 'lucide-react'
@@ -134,9 +134,13 @@ function Method() {
 function App() {
   const reduced = useReducedMotion()
   const player = useRef(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Section links have to wait for React to mount their targets.
     const target = document.getElementById(window.location.hash.slice(1))
     if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [])
+  useEffect(() => {
     if (reduced) return
     const scroll = new Lenis({ autoRaf: true, lerp: 0.14, anchors: true, stopInertiaOnNavigate: true })
     return () => scroll.destroy()

@@ -1,18 +1,18 @@
 # EdgeTrack · Motorcycle helmet detection
 
-[Open the deployed detector](https://fleet-gold-igg4ucn.tmp.now/#detector) · [Download the continuous demo](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-detected.mp4) · [Download the raw video](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-raw.mp4)
-
-The deployed detector currently runs the earlier release. The two MP4 links and the instructions below cover the latest version on GitHub.
+**Live website** · [edgetrack-helmet.vercel.app](https://edgetrack-helmet.vercel.app/)
 
 Check a still photo, a recorded video or a live camera feed in the browser. EdgeTrack draws boxes around candidate heads, labels helmet use and flags uncertain results for manual review. The website runs inference in a Web Worker using ONNX Runtime Web. Images and video stay on the device.
 
 [Deploy on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FVENOMDANGER2004%2FMotorBikeHelmet) · [Evaluation and training](docs/EVALUATION.md) · [Model and asset credits](THIRD_PARTY.md)
 
-![EdgeTrack orange cover with a black helmet and detection brackets](docs/screenshots/01-overview.jpg)
+[![Open the EdgeTrack homepage](docs/screenshots/01-overview.jpg)](https://edgetrack-helmet.vercel.app/)
 
 Choose **Watch demo** to play the road footage or **Launch detector** to analyze your own media. The cover illustration is separate from the model predictions.
 
 ## Continuous video demo
+
+[Watch on the website](https://edgetrack-helmet.vercel.app/#video) · [Download the labeled MP4](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-detected.mp4) · [Download the raw MP4](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-raw.mp4)
 
 The **On the road** player shows 15 seconds of real traffic. YOLO11s analyzed every frame in advance. The two silent MP4s share the same 450 frames at 30 fps. You can play the demo without downloading any models.
 

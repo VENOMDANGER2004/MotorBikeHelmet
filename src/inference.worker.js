@@ -1,5 +1,6 @@
 import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm'
-import { SIZE, decode, clusters, decide } from './detection.js'
+import { SIZE, decode, clusters, decide, mergeZoom } from './detection.js'
+import { regions, place } from './videoFrames.js'
 
 env.wasm.numThreads = 1
 const models = new Map()
@@ -14,6 +15,10 @@ async function load(name) {
 function tensor(ctx, flip=false) {
   const n=ctx.canvas.width
   const pixels=ctx.getImageData(0,0,n,n).data
+  return rgbTensor(pixels,n,flip)
+}
+
+function rgbTensor(pixels,n,flip=false) {
   const rgb=new Float32Array(3*n*n)
   for (let i=0;i<n*n;i++) {
     const j=4*(flip ? i+n-1-2*(i%n) : i)
@@ -24,8 +29,8 @@ function tensor(ctx, flip=false) {
   return new Tensor('float32',rgb,[1,3,n,n])
 }
 
-function draw(source) {
-  const {width,height}=source
+function draw(source,region=[0,0,source.width,source.height]) {
+  const [sx,sy,width,height]=region
   const scale=SIZE/Math.max(width,height)
   const w=Math.max(1, Math.round(width*scale)), h=Math.max(1, Math.round(height*scale))
   const x=Math.floor((SIZE-w)/2), y=Math.floor((SIZE-h)/2)
@@ -33,7 +38,7 @@ function draw(source) {
   ctx.fillStyle='#727272'
   ctx.fillRect(0,0,SIZE,SIZE)
   ctx.imageSmoothingQuality='high'
-  ctx.drawImage(source,x,y,w,h)
+  ctx.drawImage(source,sx,sy,width,height,x,y,w,h)
   return {ctx,shape:{x,y,w,h,width,height}}
 }
 
@@ -50,7 +55,14 @@ async function verify(model,source,[x,y,r,b]) {
   return 1/(1+Math.exp(bare-a))
 }
 
-async function analyze({source,live,id,clip}) {
+async function videoPass({pixels,shape,id,modelName='11s'}) {
+  if (!models.has(modelName)) postMessage({id,progress:'Loading YOLO'+modelName+'…'})
+  const model=await load(modelName)
+  const {output0}=await model.run({images:rgbTensor(pixels,SIZE)})
+  return decode(output0.data,false,shape)
+}
+
+async function analyze({source,live,id,detailed}) {
   const detectors=live ? ['11s'] : ['8n','11s']
   const {ctx,shape}=draw(source)
   const groups=[]
@@ -68,11 +80,22 @@ async function analyze({source,live,id,clip}) {
   const detections=[]
   for (const item of clusters(groups)) {
     const p=live ? null : await verify(verifier,source,item.box)
-    const detection=decide(item,p,groups.length)
+    const detection=decide(item,p,groups.length,detailed && !live ? 0 : .20)
     if (detection) {
-      if(clip) detection.helmetScore=item.group[0].scores[0]
+      if(live) detection.helmetScore=item.group[0].scores[0]
       detections.push(detection)
     }
+  }
+  if (detailed && !live) {
+    postMessage({id,progress:'Scanning small helmets…'})
+    const model=await load('11s')
+    const zoom=[]
+    for (const region of regions(source.width,source.height,true).slice(1)) {
+      const {ctx,shape}=draw(source,region)
+      const {output0}=await model.run({images:tensor(ctx)})
+      zoom.push(place(decode(output0.data,false,shape),region,true))
+    }
+    return mergeZoom(detections,zoom)
   }
   return detections.sort((a,b) => b.confidence-a.confidence)
 }
@@ -83,12 +106,12 @@ self.onmessage=({data}) => {
   jobs=jobs.then(async () => {
     const start=performance.now()
     try {
-      const detections=await analyze(data)
+      const detections=await (data.pixels ? videoPass(data) : analyze(data))
       postMessage({id:data.id, detections, ms:Math.round(performance.now()-start)})
     } catch(error) {
       postMessage({id:data.id,error:error.message})
     } finally {
-      data.source.close()
+      data.source?.close()
     }
   })
 }

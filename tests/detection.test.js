@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {decode, clusters, decide, overlap} from '../src/detection.js'
+import {decode, clusters, decide, overlap, mergeZoom} from '../src/detection.js'
 
 test('letterbox padding, duplicate suppression and reflection map back to source coordinates',()=>{
   const shape={width:1280,height:640,w:640,h:320,x:0,y:160}
@@ -45,4 +45,15 @@ test('temporal disagreement flags a one-frame change without overwriting the fra
   assert.equal(b.detections[0].label,1)
   assert.equal(b.detections[0].trackLabel,0)
   assert.equal(b.detections[0].review,true)
+})
+
+test('zoom supports a weak prediction once and flags new heads for review',()=>{
+  const box=[1,1,11,11], extra=[30,5,40,15]
+  const full=[{box,label:0,confidence:.18,review:true}]
+  const tile=[{box,score:.9,scores:[.9,.01]},{box:extra,score:.84,scores:[.05,.84]}]
+  const output=mergeZoom(full,[tile,tile])
+  assert.equal(output.length,2)
+  assert(Math.abs(output[0].confidence-.36)<1e-6)
+  assert.equal(full[0].confidence,.18)
+  assert.deepEqual(output[1],{box:extra,label:1,confidence:.21,review:true})
 })

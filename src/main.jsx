@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useLayoutEffect, useState, useRef, lazy, Suspense } from 'react'
-import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import Lenis from 'lenis'
+import { LazyMotion, domAnimation, MotionConfig, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import * as motion from 'motion/react-m'
 import { ArrowUpRight, ArrowDown, ArrowUp, Github, Menu, X, Play, Box, Plus, Minus } from 'lucide-react'
 import Magnet from './components/Magnet'
 import Detector from './components/Detector'
@@ -58,10 +58,10 @@ function Hero({ runDemo }) {
     <Header/>
     <div className="hero-body">
       <motion.div className="portrait" aria-hidden="true" style={reduced ? {} : { y }}
-        initial={reduced ? false : { clipPath: 'inset(0 0 0 100%)' }}
-        animate={{ clipPath: 'inset(0 0 0 0%)' }} transition={{ duration: 0.85, ease }}>
-        <img src="/rider.webp" width="1254" height="1254" alt="" fetchPriority="high"/>
-        {!reduced && <motion.div className="scan" style={{ '--scan': scan }}><img src="/rider.webp" alt=""/></motion.div>}
+        initial={reduced ? false : { clipPath: 'inset(0 0 0 26%)' }}
+        animate={{ clipPath: 'inset(0 0 0 0%)' }} transition={{ duration: 0.48, ease }}>
+        <img src="/rider.webp" srcSet="/rider-small.webp 800w, /rider.webp 1254w" sizes="(max-width: 760px) 92vw, 55vw" width="1254" height="1254" alt="" fetchPriority="high"/>
+        {!reduced && <motion.div className="scan" style={{ '--scan': scan }}><img src="/rider.webp" srcSet="/rider-small.webp 800w, /rider.webp 1254w" sizes="(max-width: 760px) 92vw, 55vw" alt=""/></motion.div>}
         <div className="reticle">
           <i/><i/><i/><i/>
           <div className="leader">
@@ -76,8 +76,8 @@ function Hero({ runDemo }) {
       <div className="hero-copy">
         <div className="eyebrow mono"><span className="stripes"/>Motorcycle safety AI</div>
         <h1>{['Helmet', 'Detection'].map((word, i) => <span className="line" key={word}>
-          <motion.span initial={reduced ? false : {y:'105%'}} animate={{y:0}}
-            transition={{duration:0.75, ease, delay:i*0.08}}>{word}</motion.span>
+          <motion.span initial={reduced ? false : {y:'12%'}} animate={{y:0}}
+            transition={{duration:0.4, ease, delay:i*0.04}}>{word}</motion.span>
         </span>)}</h1>
         <p>Check riders for helmets in photos, videos and live camera feeds. Right in your browser.</p>
         <div className="actions">
@@ -100,7 +100,8 @@ function Hero({ runDemo }) {
 const steps = [
   ['Find the head', 'YOLO11s locates heads with and without helmets. YOLOv8n adds a second set of boxes on still images. The image is resized with padding so the rider keeps the same proportions.'],
   ['Check the mirror', 'For photos, the model also checks a flipped copy. EdgeTrack maps both sets of boxes back onto the original image and matches overlapping predictions.'],
-  ['Review the result', 'A fine-tuned YOLO26 model checks each photo crop. Conflicts and weak detections get a review flag. Video files use a trained tracker to link heads between frames. Live cameras use YOLO11s. Freeze a frame to run the full two-view check.']
+  ['Review the result', 'A fine-tuned YOLO26 model checks each photo crop. Conflicts and weak detections get a review flag. Video uses motion to match heads and combines observations for a steadier label. The optional detailed scan checks four overlapping close-ups for distant riders. Freeze a frame to run the full two-view check.'],
+  ['Test results', <>On 64 photos, mAP50 reached 80.0% with the default scan and 80.9% with close-ups. On ten road frames, the detailed video scan located 28 of 45 heads and correctly labeled 24. Small or hidden heads are still easy to miss. <a href={repo+'/blob/main/docs/EVALUATION.md'} target="_blank" rel="noreferrer">See evaluation <ArrowUpRight size={14}/></a></>]
 ]
 
 function Method() {
@@ -137,15 +138,18 @@ function App() {
   useLayoutEffect(() => {
     // Section links have to wait for React to mount their targets.
     const target = document.getElementById(window.location.hash.slice(1))
-    if (target) target.scrollIntoView()
+    if (target) target.scrollIntoView({behavior:'instant'})
     else window.scrollTo(0, 0)
   }, [])
   useEffect(() => {
-    if (reduced) return
-    const scroll = new Lenis({ autoRaf: true, lerp: 0.14, anchors: true, stopInertiaOnNavigate: true })
-    return () => scroll.destroy()
+    if (reduced || matchMedia('(pointer: coarse)').matches) return
+    let disposed=false, scroll
+    import('lenis').then(({default:Lenis})=>{
+      if (!disposed) scroll=new Lenis({ autoRaf:true, lerp:.14, anchors:true, stopInertiaOnNavigate:true })
+    }).catch(()=>{}) // Native anchors still work if the optional chunk fails.
+    return () => { disposed=true; scroll?.destroy() }
   }, [reduced])
-  return <MotionConfig reducedMotion="user">
+  return <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation} strict>
     <main>
       <Hero runDemo={() => playDemo(player.current)}/>
       <Detector/>
@@ -154,7 +158,7 @@ function App() {
     </main>
     <footer><Logo/><a href={repo} target="_blank" rel="noreferrer">View source <ArrowUpRight size={16}/></a>
       <a href="#overview">Back to top <ArrowUp size={16}/></a></footer>
-  </MotionConfig>
+  </LazyMotion></MotionConfig>
 }
 
 createRoot(document.getElementById('root')).render(<App/>)

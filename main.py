@@ -16,7 +16,9 @@ def health():
 
 
 @app.post('/detect')
-def detect_objects(file: UploadFile, fast: bool = False):
+def detect_objects(file: UploadFile, fast: bool = False, detailed: bool = False):
+    if fast and detailed:
+        raise HTTPException(422, "Choose either fast or detailed analysis.")
     content = file.file.read(MAX_BYTES+1)
     if len(content) > MAX_BYTES:
         raise HTTPException(413, 'Maximum file size is 12 MiB.')
@@ -27,7 +29,7 @@ def detect_objects(file: UploadFile, fast: bool = False):
             image.load()
     except (OSError, UnidentifiedImageError, SyntaxError, ValueError, Image.DecompressionBombError):
         raise HTTPException(422, 'Expected a valid JPEG, PNG or WebP image.') from None
-    return {'filename': file.filename, 'detections': detect(image, fast)}
+    return {'filename': file.filename, 'detections': detect(image, fast, detailed)}
 
 
 if __name__ == '__main__':

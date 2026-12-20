@@ -53,7 +53,8 @@
  .video-id { font-size:9px }
 }
 .source-actions .camera { grid-column:1/-1; margin-top:0 }
-.examples { display:flex; gap:24px }
+.examples { display:flex; flex-wrap:wrap; gap:0 18px }
+.examples .plain { font-size:14px }
 .transport { display:flex; align-items:center; gap:12px; margin-top:16px }
 .transport button { display:grid; place-items:center; width:38px; height:38px; border:1px solid #faf7eb66; border-radius:50% }
 .transport button:hover { background:var(--cream); color:var(--ink) }
@@ -61,3 +62,13 @@
 .transport input,progress { accent-color:#ff6028 }
 progress { width:100%; margin-block: 18px }
 @media(min-width:761px) and (max-width:1050px) { .source-actions .camera { margin-top:14px } }
+.detail-option { display: flex; align-items: center; gap: 9px; margin-top: 18px; color: #dddcd0; font-size: 14px; cursor: pointer }
+.detail-option input { width: 18px; height: 18px; accent-color: var(--orange); margin: 0; flex: none }
+.tools .track-note { color: #fbcc6e }
+.video-preview { align-self:start; min-width:0 }
+.video-preview .frame { overflow:hidden }
+.video-preview .box span { padding: 1px 4px; font-size:clamp(9px,.8vw,13px) }
+.video-preview .video-id { bottom: 2%; left: 2%; font-size: 10px }
+.video-tools { align-self:start }
+.video-results { height: clamp(154px,25vh,260px); overflow-y: auto; scrollbar-width: thin }
+.transport button:disabled { cursor: default }

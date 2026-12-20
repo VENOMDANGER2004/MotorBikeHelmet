@@ -1,4 +1,4 @@
-"""Class-aware one-to-one precision, recall, F1 and 101-point interpolated AP at IoU 0.50."""
+"""Class-aware one-to-one precision, recall, F1 and 101-point interpolated AP at IoUs 0.50–0.95."""
 import json
 import sys
 from collections import defaultdict
@@ -6,10 +6,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from MotorBikeHelNoHelDetect import CLASSES, fuse, iou
+from MotorBikeHelNoHelDetect import CLASSES, fuse, iou, merge_zoom
 
 
-def evaluate(predictions, gt):
+def measure(predictions, gt, cutoff=.50):
     aps = []
     events = []
     for label in CLASSES:
@@ -20,7 +20,7 @@ def evaluate(predictions, gt):
         for image, d in sorted(dets, key=lambda t: -t[1]['confidence']):
             boxes = target.get(image, [])
             overlaps = [iou(d['bbox'], b) for b in boxes]
-            hit = max(overlaps, default=0) >= 0.5
+            hit = max(overlaps, default=0) >= cutoff
             if hit:
                 boxes.pop(int(np.argmax(overlaps)))
             hits.append(hit)
@@ -28,6 +28,13 @@ def evaluate(predictions, gt):
         tp = np.cumsum(hits)
         p = tp / np.arange(1, 1+len(hits))
         aps.append(np.mean([np.max(p[tp >= r*n], initial=0) for r in np.linspace(0, 1, 101)]))
+    return aps, events
+
+
+def evaluate(predictions, gt):
+    aps, events = measure(predictions, gt)
+    ap = [np.mean(measure(predictions, gt, n/100)[0]) for n in range(50,96,5)]
+    print(f'mAP50:95 {np.mean(ap):.4f}, mAP75 {ap[5]:.4f}')
     print(f'mAP50 {np.mean(aps):.4f} (helmet {aps[0]:.4f}, no helmet {aps[1]:.4f})')
     total = sum(len(t) for t in gt.values())
     for threshold in (0.20, 0.30):
@@ -57,6 +64,13 @@ def compare(directory):
                 predictions[k] = fuse([groups[i] for i in indices],
                                       image.convert('RGB') if verify else None, threshold=0, rescore=verify)
         evaluate(predictions, truth)
+    path = directory / 'tiles.jsonl'
+    if path.exists():
+        tiles = dict(json.loads(line) for line in path.read_text().splitlines())
+        assert set(tiles) == set(files), "Incomplete tile cache"
+        print('fusion + four zoom views (optional)')
+        evaluate({k: merge_zoom(fuse(groups, threshold=0), tiles[k], threshold=0)
+                  for k, groups in cached.items()}, truth)
 
 
 if __name__ == '__main__':

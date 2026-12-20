@@ -47,7 +47,7 @@ export default function Helmet({step}) {
         cancelAnimationFrame(frame)
         const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
         const from=mesh.rotation.y
-        const to=[-1.05,1.05,-.2][step??0]
+        const to=[-1.05,1.05,-.2,.6][step??0]
         mesh.children.forEach(part=>{part.material.wireframe=wire})
         const start=performance.now()
         const move=now=>{

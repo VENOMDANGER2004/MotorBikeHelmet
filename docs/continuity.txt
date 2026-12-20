@@ -1,0 +1,12 @@
+fine
+Single pass
+1819 boxes, 1608 adjacent matches, 93 class changes, 418/3634 unmatched endpoints (11.50%)
+Tracked
+2674 boxes, 2646 adjacent matches, 0 class changes, 49/5341 unmatched endpoints (0.92%)
+Interpolated boxes: 581
+city
+Single pass
+764 boxes, 655 adjacent matches, 37 class changes, 212/1522 unmatched endpoints (13.93%)
+Tracked
+1085 boxes, 1059 adjacent matches, 0 class changes, 45/2163 unmatched endpoints (2.08%)
+Interpolated boxes: 309

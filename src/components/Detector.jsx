@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { Film, Video, Camera, Play, LockKeyhole, X, Scan, Download, LoaderCircle, RotateCcw } from 'lucide-react'
 import { names } from '../detection'
-import VideoAnalysis from './VideoAnalysis'
+import { liveTracker } from '../videoTracks'
 import ImageDropzone from './ImageDropzone'
 import './detector.css'
 
+const VideoAnalysis = lazy(() => import('./VideoAnalysis'))
 const sample = '/street.webp'
 const stop = stream => stream?.getTracks().forEach(track => track.stop())
 
@@ -36,6 +37,8 @@ export default function Detector() {
   const section=useRef(null), worker=useRef(null), video=useRef(null), stream=useRef(null)
   const generation=useRef(0)
   const picker=useRef(null)
+  const tracker=useRef(null)
+  const [detailed,setDetailed]=useState(false)
   const [clip,setClip]=useState(null)
   const [photo,setPhoto]=useState(sample)
   const [live,setLive]=useState(false)
@@ -49,7 +52,10 @@ export default function Detector() {
     stop(stream.current)
     stream.current=null
     if (video.current) video.current.srcObject=null
-    if (worker.current) worker.current.onmessage=null
+    if (worker.current) {
+      worker.current.onmessage=null
+      worker.current.onerror=null
+    }
     setClip(null)
     setLive(false)
     setResult(null)
@@ -96,10 +102,11 @@ export default function Detector() {
           return
         }
         setBusy('')
-        setResult({width,height,ms:data.ms,detections:data.detections})
+        const detections=camera ? tracker.current(data.detections,performance.now()/1000) : data.detections
+        setResult({width,height,ms:data.ms,detections})
         if(camera) requestAnimationFrame(()=>analyze(source,id,true))
       }
-      worker.current.postMessage({id,source:frame,live:camera},[frame])
+      worker.current.postMessage({id,source:frame,live:camera,detailed:!camera && detailed},[frame])
     } catch {
       if(id===generation.current) fail('Cannot analyze this frame. Try a JPEG or a different browser.')
     }
@@ -126,6 +133,7 @@ export default function Detector() {
     cancel()
     const id=generation.current
     setBusy('Waiting for camera…')
+    tracker.current=liveTracker()
     setLive(true)
     try {
       const media=await navigator.mediaDevices.getUserMedia({
@@ -172,13 +180,15 @@ export default function Detector() {
   return <section id="detector" className="section detector" ref={section}>
     <div className="eyebrow mono"><span className="stripes"/>On-device vision</div>
     <h2>Detector</h2>
-    {clip ? <VideoAnalysis file={clip} onExit={reset}/> : <div className="workspace">
+    {clip ? <Suspense fallback={<p role="status">Opening video…</p>}>
+      <VideoAnalysis file={clip} detailed={detailed} onExit={reset}/>
+    </Suspense> : <div className="workspace">
       <div className="monitor">
         <div className="frame" style={{aspectRatio:ratio,width:Math.min(100,ratio/1.5*100)+'%'}}>
           <video ref={video} playsInline muted hidden={!live}/>
-          {!live && <img src={photo} alt={photo===sample?'Sample street scene with two motorcyclists':'Selected frame for helmet analysis'}/>}
-          {result?.detections.map(({box:[x,y,r,b],label},i)=>
-            <div className={'box label-'+label} key={i} style={{
+          {!live && <img src={photo} loading="lazy" decoding="async" fetchPriority="low" alt={photo===sample?'Sample street scene with two motorcyclists':'Selected frame for helmet analysis'}/>}
+          {result?.detections.map(({box:[x,y,r,b],label,track},i)=>
+            <div className={'box label-'+label} key={track??i} style={{
               left:x/result.width*100+'%',top:y/result.height*100+'%',
               width:(r-x)/result.width*100+'%',height:(b-y)/result.height*100+'%'}}>
               <span className="mono" style={{[x>result.width*0.65?'right':'left']:-2,
@@ -203,9 +213,12 @@ export default function Detector() {
             <button className="action" onClick={()=>picker.current.click()} disabled={!!busy}><Video size={19}/>Upload video</button>
             <button className="action camera" onClick={startCamera} disabled={!!busy}><Camera size={19}/>Use camera</button>
           </div>
+          {!busy && !result && <label className="detail-option"><input type="checkbox" checked={detailed}
+            onChange={e=>setDetailed(e.target.checked)}/>Scan small helmets in photos and videos (slower)</label>}
           {busy || result ? <button className="plain" onClick={reset}><RotateCcw size={16}/>{busy?'Cancel':'Reset'}</button>
             : <div className="examples"><button className="plain" onClick={()=>scan(sample)}><Play size={15} fill="currentColor"/>Run sample</button>
-              <button className="plain" onClick={()=>openVideo(true)}><Film size={16}/>Analyze clip</button></div>}
+              <button className="plain" onClick={()=>openVideo('traffic')}><Film size={16}/>Analyze clip</button>
+              <button className="plain" onClick={()=>openVideo('city')}><Film size={16}/>No-helmet clip</button></div>}
         </>}
         {error && <p className="error" role="alert">{error}</p>}
         <div aria-live={live?'off':'polite'}>

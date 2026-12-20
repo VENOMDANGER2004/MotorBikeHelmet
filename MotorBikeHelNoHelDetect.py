@@ -118,15 +118,64 @@ def crop_bounds(box, w, h):
             min(w, int(np.ceil(r+px))), min(h, int(np.ceil(b+py))))
 
 
-def detect(image, fast=False):
+def zoom_views(image):
+    """Discard partial heads where an internal crop boundary cuts a proposal."""
+    groups = []
+    w, h = image.size
+    dx, dy = round(w * .4), round(h * .4)
+    for x in (0, dx):
+        for y in (0, dy):
+            right, bottom = x + w - dx, y + h - dy
+            proposals = views(image.crop((x, y, right, bottom)), fast=True)[0]
+            valid = []
+            for d in proposals:
+                l, t, r, b = d['box']
+                if ((x and l < 3) or (y and t < 3) or
+                        (not x and r > right-3) or (not y and b > bottom-3)):
+                    continue
+                d['box'] = [l+x, t+y, r+x, b+y]
+                valid.append(d)
+            groups.append(valid)
+    return groups
+
+
+def merge_zoom(results, zoom, threshold=.20):
+    """Let the strongest crop support each head at most once."""
+    results = [d.copy() for d in results]
+    used = set()
+    for d in sorted((d for group in zoom for d in group), key=lambda d: -max(d['scores'])):
+        label = CLASSES[int(np.argmax(d['scores']))]
+        conf = max(d['scores'])
+        match = max(range(len(results)), key=lambda i: iou(results[i]['bbox'], d['box']), default=None)
+        if match is not None and iou(results[match]['bbox'], d['box']) >= .35:
+            if match in used:
+                continue
+            used.add(match)
+            old = results[match]
+            if old['class'] == label:
+                old['confidence'] = max(old['confidence'], .75 * old['confidence'] + .25 * conf)
+            else:
+                old['review'] = True
+        else:
+            used.add(len(results))
+            results.append({'class': label, 'confidence': conf * .25, 'bbox': d['box'],
+                            'support': 1, 'review': True})
+    return sorted((d for d in results if d['confidence'] >= threshold), key=lambda d: -d['confidence'])
+
+
+def detect(image, fast=False, detailed=False):
     image = ImageOps.exif_transpose(image).convert('RGB')
+    if detailed and not fast:
+        return merge_zoom(fuse(views(image), image, threshold=0), zoom_views(image))
     return fuse(views(image, fast), None if fast else image)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('path', type=Path)
-    parser.add_argument('--fast', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--fast', action='store_true')
+    mode.add_argument('--detailed', action='store_true')
     args = parser.parse_args()
     with Image.open(args.path) as img:
-        print(json.dumps(detect(img, args.fast), indent=2))
+        print(json.dumps(detect(img, args.fast, args.detailed), indent=2))

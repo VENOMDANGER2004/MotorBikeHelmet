@@ -11,11 +11,13 @@
     <meta name="description" content="Check a photo, video or live camera for motorcycle helmets with EdgeTrack. Run a two-view helmet detector locally in your browser." />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://edgetrack-helmet.vercel.app/" />
-    <link rel="preload" as="image" href="/rider.webp" fetchpriority="high" />
+    <style>html{background:#fd4002}body{margin:0}.boot{display:grid;place-items:center;min-height:100svh}.boot img{width:64px}</style>
+    <link rel="preload" as="image" href="/rider.webp" imagesrcset="/rider-small.webp 800w, /rider.webp 1254w"
+          imagesizes="(max-width: 760px) 92vw, 55vw" fetchpriority="high" />
     <title>EdgeTrack — Motorcycle Helmet Detection</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" role="status"><img src="/mark.svg" alt="Loading EdgeTrack" /></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -10,21 +10,22 @@ Check a still photo, a recorded video or a live camera feed in the browser. Edge
 
 Choose **Watch demo** to play the road footage or **Launch detector** to analyze your own media. The cover illustration is separate from the model predictions.
 
-## Continuous video demo
+## Continuous video demos
 
-[Watch on the website](https://edgetrack-helmet.vercel.app/#video) · [Download the labeled MP4](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-detected.mp4) · [Download the raw MP4](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-raw.mp4)
+Choose a scene and press play. Both clips are real road footage. **Detections** shows the tracked predictions. **Raw video** removes the overlays at the same timestamp. Switch scenes to start the other clip from the beginning. No model download is needed to watch them.
 
-The **On the road** player shows 15 seconds of real traffic. YOLO11s analyzed every frame in advance. The two silent MP4s share the same 450 frames at 30 fps. You can play the demo without downloading any models.
+| Scene | Length | Detections | Raw footage |
+| --- | --- | --- | --- |
+| [Riders without helmets](https://edgetrack-helmet.vercel.app/?scene=city#video) | 8 s · 240 frames | [Labeled MP4](https://edgetrack-helmet.vercel.app/city-detected.mp4) | [Raw MP4](https://edgetrack-helmet.vercel.app/city-raw.mp4) |
+| [Highway](https://edgetrack-helmet.vercel.app/#video) | 15 s · 450 frames | [Labeled MP4](https://edgetrack-helmet.vercel.app/traffic-detected.mp4) | [Raw MP4](https://edgetrack-helmet.vercel.app/traffic-raw.mp4) |
 
-1. Choose **Detections** to see the predicted helmet status and confidence. Green means helmet and orange means no helmet. A box can disappear if the model misses a head.
-2. Pause or seek, then choose **Raw video**. The player switches to the same moment without overlays. You can also switch during playback.
-3. Choose **Download** to save the selected MP4, or **Try your own clip** to open the local analyzer.
+[![City clip showing orange no-helmet predictions](docs/screenshots/13-city.jpg)](https://edgetrack-helmet.vercel.app/?scene=city#video)
 
-| Detections | Raw video |
+| Highway detections | Same moment in the raw video |
 | --- | --- |
-| [![Model scores over seven head detections](docs/screenshots/10-detections.jpg)](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-detected.mp4) | [![The same road frame with the detection overlay removed](docs/screenshots/11-raw.jpg)](https://raw.githubusercontent.com/VENOMDANGER2004/MotorBikeHelmet/main/public/traffic-raw.mp4) |
+| ![Predicted helmet boxes and track numbers](docs/screenshots/10-detections.jpg) | ![Unlabeled traffic](docs/screenshots/11-raw.jpg) |
 
-The demo uses a cropped excerpt from one of the tracker training videos. It illustrates the single-frame detector and is excluded from the held-out video results. The detector produced 1,819 boxes across the sequence. A rider can appear in many frames, and some boxes cover pedestrians or background objects. [Source and license](THIRD_PARTY.md#models-and-data).
+Green means helmet and orange means no helmet. A number follows a head across frames. The labels summarize evidence across each track. A rider can receive a new number after a long gap. The highway scene comes from a tracker training clip. The city scene comes from one of the test videos. These rendered clips illustrate the model and are unsuitable as independent accuracy estimates. [Source and license](THIRD_PARTY.md#models-and-data).
 
 ## Try the detector
 
@@ -32,23 +33,25 @@ The demo uses a cropped excerpt from one of the tracker training videos. It illu
 
 Choose **Run sample** for the illustrated two-rider example. To check your own JPEG, PNG or WebP, select **Upload image** or drop a file on the button. The limit is 12 MiB and 24 megapixels. The percentage is a model score. A **Review** tag means weak evidence, disagreement or missing support across views. Download **JSON** for the original image dimensions, pixel boxes, labels, scores and review flags.
 
+For distant riders, check **Scan small helmets** before selecting a photo. Four overlapping close-ups can reveal extra heads. This takes more time and can also add false alarms.
+
 ![Two model-predicted boxes with a review flag on the unhelmeted rider](docs/screenshots/02-results.jpg)
 
 ### Recorded video
 
-Choose **Upload video** to open a browser-decodable clip, or **Analyze clip** to run inference on a short traffic sample. The analyzer samples three frames per second of video. Processing time depends on the device and can exceed the clip duration. After analysis, play, step or scrub through the samples. **Video JSON** exports timestamps, frame dimensions and numbered tracks.
+**Analyze clip** and **No-helmet clip** open saved 30 fps results, including on devices unable to run the models. Press play, seek, step through a frame, or download **Video JSON**. When paused, dashed boxes indicate an estimated position between detections. A review warning identifies disagreement with the original frame.
 
-![Video replay with a track number, frame controls and JSON export](docs/screenshots/08-video.jpg)
+![Saved track results, frame controls and JSON export](docs/screenshots/08-video.jpg)
 
-The tracker links nearby detections across consecutive samples. An ID can change after a missed frame. A class change on the same track triggers review. Check the original clip for events between samples. Distant heads can disappear when a wide road scene is resized. Crop to the lane of interest for a closer view.
+| Review a disagreement | Inspect a city frame on mobile |
+| --- | --- |
+| ![A frame disagrees with the track label](docs/screenshots/09-review.jpg) | <img src="docs/screenshots/14-mobile-city.jpg" alt="No-helmet predictions in mobile analysis" width="260"> |
 
-In frame 8 of the sample, the single-frame detector changes its mind on rider #1. The video classifier still suggests a helmet. EdgeTrack keeps the original prediction visible, adds a review flag and includes both labels in the export.
-
-![Frame 8 shows a disagreement between the current frame and the preceding observations](docs/screenshots/09-review.jpg)
+Choose **Upload video** for new footage. The browser analyzes three samples per second locally and replays the actual video with synchronized boxes. For distant riders, enable **Scan small helmets** before uploading. It runs five passes per sample and may take much longer than the clip duration. Upload a short H.264 MP4 or a browser-compatible WebM. Use **Retry** if a model download fails. YOLOv8n is the fallback if YOLO11s cannot run. Exports include the detector, timestamps, source dimensions, track labels, raw frame labels, scores, review flags and interpolated positions.
 
 ### Camera
 
-Choose **Use camera** and allow video access. The live view runs one pass per frame as fast as the device permits. **Freeze & check** stops the camera and sends the selected frame through the full still-image pipeline. **Stop camera**, hiding the tab or leaving the detector section releases the stream.
+Choose **Use camera** and allow video access. The live view runs one pass at a time and stabilizes boxes and labels with recent observations. **Freeze & check** stops the camera and sends the selected frame through the full still-image pipeline. **Stop camera**, hiding the tab or leaving the detector section releases the stream.
 
 ![Camera mode using Chromium's simulated camera in the automated browser test](docs/screenshots/03-camera.jpg)
 
@@ -72,11 +75,11 @@ The mobile menu links directly to the video demo. The raw and labeled views shar
 
 ## What changed in the model
 
-The original API expected a missing general-purpose YOLOv10 export. Its object classes did not distinguish helmet use. The repository now includes three ready-to-run ONNX files, a learned video tracker and a classifier for sequences of frames.
+The original API expected a missing general-purpose YOLOv10 export. Its object classes did not distinguish helmet use. The repository now includes three ready-to-run ONNX files, a learned video tracker and tools for comparing temporal classification approaches.
 
 - **Photos** use YOLO11s and YOLOv8n on both the original and mirrored frame. The pipeline merges boxes, weights class evidence and discounts detections supported by fewer views.
 - **Review** uses a YOLO26n classifier fine-tuned on 3,131 labeled crops. It flags disagreements. Allowing the classifier to change labels reduced test mAP50 in our experiment.
-- **Video files** use YOLO11s and a logistic link model trained on consecutive detections from two clips. A second model trained on video helmet labels compares the current frame with up to three previous samples. Camera mode uses YOLO11s alone.
+- **Video files** use YOLO11s and a logistic link model trained on consecutive detections from two clips. Track association combines this model with motion and overlap. Recorded video uses a confidence-weighted vote across the track. Live camera predictions use only recent evidence.
 
 ### Measured results
 
@@ -84,11 +87,22 @@ The original API expected a missing general-purpose YOLOv10 export. Its object c
 | --- | ---: | ---: | ---: | ---: |
 | YOLOv8n | 58.4% | 73.8% | 64.7% | 68.9% |
 | YOLO11s | 70.3% | 88.8% | 72.2% | 79.6% |
-| Two models, two views | **80.0%** | 88.6% | **79.1%** | **83.6%** |
+| Two models, two views | 80.0% | 88.6% | 79.1% | **83.6%** |
+| Two views plus four close-ups | **80.9%** | 86.3% | **80.7%** | 83.4% |
 
 The photo comparison used 64 test images with 187 annotated heads. Precision, recall and F1 use a score threshold of 0.20. mAP50 averages both classes at an overlap threshold of 0.50. The test comparison informed the choice to keep the classifier advisory. There is no independent production benchmark.
 
-On two separate test clips, **98 of 125** manually reviewed head detections had the correct helmet label. The tracker made **86 correct links out of 89** on the selected detections. The cross-frame classifier agreed with 94 of the 125 annotations, so it is advisory. These figures exclude missed heads and ambiguous crops. [Reproduce the tests and inspect the limitations](docs/EVALUATION.md).
+The two-view photo model also achieved 45.2% mAP75 and 44.4% mAP50–95. The optional close-ups reached 45.4% and 44.6% respectively. At the default score threshold, they added three correct detections and five false alarms.
+
+**Video evaluation includes missed heads.** Across ten manually annotated frames from two test clips, there were 45 visible rider heads. A class-aware match needs the correct label and at least 50% box overlap.
+
+| Video method | Heads located | Located and labeled correctly | Class-aware precision | Class-aware recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original full frame | 18/45 | 15/45 | 60.0% | 33.3% | 42.9% |
+| Standard scan and tracking | 19/45 | 15/45 | 60.0% | 33.3% | 42.9% |
+| Detailed scan and tracking | 28/45 | 24/45 | 66.7% | 53.3% | 59.3% |
+
+The detailed scan found 18 of 37 heads without helmets, up from 9. Both methods correctly detected 6 of 8 helmets. This is a small visual audit. In both demos, class changes between matched adjacent boxes fell to zero, but a track can still be wrong or disappear. [Reproduce the evaluation and examine the limitations](docs/EVALUATION.md).
 
 **Use for visual review only.** The model can miss people, confuse shadows or hair with helmets and detect bystanders. It cannot verify helmet fit, certification or chin-strap use. Never use its output alone for enforcement or safety decisions.
 
@@ -115,6 +129,7 @@ With preview running, use a second terminal for the browser suite. It uses a sim
 # Install a Playwright browser if system Chromium is unavailable
 npx playwright install chromium
 npm run test:browser
+npm run test:mobile
 # Refresh the screenshots
 CAPTURE=1 npm run test:browser
 ```
@@ -132,11 +147,12 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python MotorBikeHelNoHelDetect.py public/street.webp
+python MotorBikeHelNoHelDetect.py public/street.webp --detailed
 python benchmarks.py -n 5
 python main.py
 ```
 
-In another terminal, run `curl -F file=@public/street.webp http://127.0.0.1:9000/detect`. Append `?fast=true` for a single detector pass. The server rejects oversized or invalid images. Requests to this API send the selected file to the server.
+In another terminal, run `curl -F file=@public/street.webp http://127.0.0.1:9000/detect`. Append `?fast=true` for a single detector pass or `?detailed=true` to add the four close-ups. The server rejects oversized or invalid images. Requests to this API send the selected file to the server.
 
 ```sh
 python -m pip install -r requirements-dev.txt
@@ -145,6 +161,6 @@ python RealtimeVisionSys.py public/traffic.webm --headless
 python RealtimeVisionSys.py  # webcam with a local display
 ```
 
-With the development dependencies and FFmpeg with libx264 installed, run `python -m evaluation.render_demo` to recreate the labeled MP4 from `public/traffic-raw.mp4`. Both clips are 960 × 960. The script runs the included YOLO11s ONNX model on every decoded frame and retains the original timing.
+[Rebuild the demos and their frame data](docs/EVALUATION.md#rebuild-the-demos) with FFmpeg, Node and the development dependencies.
 
 The OpenCV viewer runs single-frame detection. Browser video mode adds tracking and replay. The original Pygame phone-screen experiment is preserved separately in [examples/phone_aura.py](examples/phone_aura.py) and needs pygame and OpenCV.

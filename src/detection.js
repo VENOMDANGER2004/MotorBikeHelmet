@@ -57,7 +57,7 @@ export function clusters(groups) {
 
 // Give YOLO11 four times the vote of the lightweight detector. Discount
 // isolated proposals. The crop verifier is advisory and cannot relabel a box.
-export function decide({box,group}, helmetProbability, total) {
+export function decide({box,group}, helmetProbability, total, threshold=0.20) {
   const weight = d => d.i>=2 ? 4 : 1
   const sum = group.reduce((s,d) => s + weight(d),0)
   const scores = [0,1].map(i => group.reduce((s,d) => s+weight(d)*d.scores[i],0)/sum)
@@ -65,7 +65,32 @@ export function decide({box,group}, helmetProbability, total) {
   const votes = group.filter(d => d.scores[label]===d.score).length
   const coverage = sum / (total===4 ? 10 : total)
   const confidence = scores[label]*(0.15+0.85*coverage)
-  if (confidence<0.20) return null
+  if (confidence<threshold) return null
   const disagreement = helmetProbability!==null && Number(helmetProbability<0.5)!==label
   return {box,label,confidence,review: votes<=total/2 || confidence<0.5 || disagreement}
+}
+
+// Correlated crops should only support a full-frame box once. Strong new
+// candidates from a crop can enter independently, always marked for review.
+export function mergeZoom(full, tiles) {
+  const results = full.map(d=>({...d}))
+  const used = new Set()
+  for (const {box,score,scores} of tiles.flat().sort((a,b)=>b.score-a.score)) {
+    const label = Number(scores[1]>scores[0])
+    let best, highest = 0
+    for (const item of results) {
+      const iou = overlap(item.box,box)
+      if (iou>highest) { highest=iou; best=item }
+    }
+    if (highest>=.35) {
+      if (used.has(best)) continue
+      if (best.label===label) best.confidence=Math.max(best.confidence,.75*best.confidence+.25*score)
+      else best.review=true
+    } else {
+      best={box,label,confidence:.25*score,review:true}
+      results.push(best)
+    }
+    used.add(best)
+  }
+  return results.filter(d=>d.confidence>=.20).sort((a,b)=>b.confidence-a.confidence)
 }

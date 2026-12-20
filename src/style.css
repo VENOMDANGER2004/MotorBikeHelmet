@@ -133,7 +133,7 @@ h1 { font-size: min(11.45vw, max(17.5svh,115px)); margin: .19em 0 .16em -.024em 
   position: absolute;
   color: var(--cream);
   inset: 5% 10% 20% 5%;
-  animation: lock-on .8s .48s both;
+  animation: lock-on .45s .16s both;
 }
 @keyframes lock-on { from { opacity:0; transform:scale(1.15) } to { opacity:1; transform:scale(1) } }
 .reticle i { position: absolute; width: 5%; aspect-ratio: 1; border: solid currentColor; border-width: 3px 0 0 3px }
@@ -255,3 +255,11 @@ footer a { gap: 8px }
 .model-controls span { margin-right:10px }
 .poster { text-align:center; z-index:1 }
 .poster img { width:85%; border-radius:50% }
+
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  .hero::after, .method::after { mix-blend-mode: normal; opacity: .05 }
+  .scan img { filter: invert(1); mix-blend-mode: normal; opacity: .28 }
+}
+
+.step p a { font-weight:800; text-decoration:underline; white-space:nowrap }

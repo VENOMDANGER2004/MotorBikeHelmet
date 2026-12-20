@@ -1,0 +1,15 @@
+YOLO11s, full frame
+head: TP 18, FP 7, FN 27, P 0.720, R 0.400, F1 0.514
+helmet: TP 6, FP 7, FN 2, P 0.462, R 0.750, F1 0.571
+no helmet: TP 9, FP 3, FN 28, P 0.750, R 0.243, F1 0.367
+class-aware: TP 15, FP 10, FN 30, P 0.600, R 0.333, F1 0.429
+Standard upload, tracked
+head: TP 19, FP 6, FN 26, P 0.760, R 0.422, F1 0.543
+helmet: TP 6, FP 8, FN 2, P 0.429, R 0.750, F1 0.545
+no helmet: TP 9, FP 2, FN 28, P 0.818, R 0.243, F1 0.375
+class-aware: TP 15, FP 10, FN 30, P 0.600, R 0.333, F1 0.429
+Detailed upload, tracked
+head: TP 28, FP 8, FN 17, P 0.778, R 0.622, F1 0.691
+helmet: TP 6, FP 7, FN 2, P 0.462, R 0.750, F1 0.571
+no helmet: TP 18, FP 5, FN 19, P 0.783, R 0.486, F1 0.600
+class-aware: TP 24, FP 12, FN 21, P 0.667, R 0.533, F1 0.593

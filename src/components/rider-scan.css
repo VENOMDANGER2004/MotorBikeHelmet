@@ -1,0 +1,121 @@
+/* The cover scan. One registered property drives the mask, the beam and the dissolve,
+   so the browser interpolates everything together without per-frame JavaScript. */
+@property --scan {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: -2%;
+}
+.portrait {
+  --scan: -2%;
+  --band: 15%;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  /* The artwork is square. Size by the tighter side so the rider is never stretched. */
+  height: min(55vw, 96%);
+  aspect-ratio: 1;
+  user-select: none;
+  pointer-events: none;
+  transition: --scan 1.8s cubic-bezier(.5,.08,.32,1);
+}
+/* Everything below the collar is identical in both pictures, so the sweep can stop there. */
+.portrait[data-rider=bare] { --scan: 97% }
+.rider-frame {
+  position: absolute; inset: 0; overflow: hidden;
+  mask-image: linear-gradient(90deg,transparent,#000 4%),linear-gradient(transparent,#000 .75%);
+  mask-composite: intersect;
+}
+.rider-frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100% }
+.rider-frame .bare {
+  /* Solid above the band. Inside it the picture resolves through scan lines up to the beam. */
+  mask-image:
+    linear-gradient(#000 calc(var(--scan) - var(--band)), transparent calc(var(--scan) - var(--band) + .1%)),
+    linear-gradient(#000 calc(var(--scan) - var(--band)), #000a calc(var(--scan) - 4%), #0008 var(--scan), transparent var(--scan)),
+    repeating-linear-gradient(#000 0 3px, #0003 3px 5px);
+  mask-composite: add, intersect;
+}
+.beam {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .28s;
+  transform: translateY(var(--scan));
+}
+.beam::before, .beam::after { content: ''; position: absolute; left: 0; right: 0 }
+.beam::before {
+  bottom: 100%; height: var(--band);
+  background: linear-gradient(transparent, #faf7eb12 45%, #faf7eb59);
+}
+.beam::after {
+  top: -1px; height: 2px; background: #fffdf4;
+  box-shadow: 0 0 9px 1px #fffdf4d9, 0 0 34px 5px #ffd9bd8c;
+}
+[data-scanning] .beam { opacity: 1 }
+
+.reticle {
+  position: absolute;
+  color: var(--cream);
+  inset: 3% 9.5% 20% 4.5%;
+  animation: lock-on .45s .16s both;
+  transition: inset .85s .55s cubic-bezier(.4,0,.15,1);
+}
+[data-rider=bare] .reticle { inset: 5.5% 30.5% 32.5% 19.5% }
+@keyframes lock-on { from { opacity:0; transform:scale(1.15) } to { opacity:1; transform:scale(1) } }
+.reticle i { position: absolute; width: clamp(17px,2.2vw,42px); aspect-ratio: 1; border: solid currentColor; border-width: 3px 0 0 3px }
+.reticle i:nth-child(2) { right:0; transform: rotate(90deg) }
+.reticle i:nth-child(3) { bottom:0; transform: rotate(-90deg) }
+.reticle i:nth-child(4) { bottom:0; right:0; transform: rotate(180deg) }
+.leader {
+  position: absolute; color: var(--cream); left: 45%; top: 34%; width: 19.5%; height: 10.5%;
+  animation: lock-on .45s .16s both;
+  transition: left .85s .55s cubic-bezier(.4,0,.15,1), top .85s .55s cubic-bezier(.4,0,.15,1);
+}
+[data-rider=bare] .leader { left: 48%; top: 17% }
+.leader svg { width: 100%; height: 100%; display: block }
+.leader b {
+  position: absolute; left:0; bottom:0; width: 9px; aspect-ratio:1; border-radius:50%;
+  background: currentColor; transform: translate(-50%,50%); outline: 1px solid #fff9; outline-offset: 5px;
+}
+.tag {
+  position: absolute; left:100%; top: 0; transform: translateY(-50%); display: flex; align-items: center;
+  white-space: nowrap; background: #11110fe8; border:1px solid #ffffff85;
+  padding: .85em 1.1em; border-radius: 5px; gap: .8em; font-size: clamp(10px,.8vw,14px);
+}
+.tag em { --dot: #afff5e; width: .72em; aspect-ratio: 1; border-radius: 50%; background: var(--dot); box-shadow: 0 0 12px var(--dot); transition: background .2s, box-shadow .2s }
+[data-rider=bare] .tag em { --dot: #ff6122 }
+[data-scanning] .tag em { --dot: #faf7eb }
+.state { animation: state-in .22s both }
+[data-scanning] .state { animation: pulse .6s infinite alternate }
+@keyframes state-in { from { opacity: 0 } }
+@keyframes pulse { to { opacity: .45 } }
+
+.hero-tools { display: flex; align-items: center; gap: clamp(8px,.9vw,16px) }
+.rider-switch {
+  display: flex; align-items: center; color: var(--cream); background: #11110fb8;
+  border: 1px solid #ffffff9e; border-radius: 80px; padding: 4px; gap: 2px; backdrop-filter: blur(6px);
+}
+.rider-switch button { border-radius: 80px; min-height: 38px; padding: 0 1.15em; white-space: nowrap; letter-spacing: inherit; text-transform: inherit; transition: background .2s, color .2s }
+.rider-switch .loop { display: grid; place-items: center; width: 38px; padding: 0 }
+.rider-switch button:hover { background: #ffffff2b }
+.rider-switch button[aria-pressed=true] { background: var(--cream); color: var(--ink) }
+
+@media(max-aspect-ratio: 6/5) and (min-width: 761px) {
+  .portrait { height: 54vw }
+  .rider-switch button { padding-inline: .8em }
+}
+@media(max-width: 760px) {
+  .portrait { order: 1; width: 92%; height: auto; position: relative; margin: 24px 0 0 auto; transform: none!important }
+  .reticle i { border-width: 2px 0 0 2px }
+  .leader { left: 36%; top: 35%; width: 15% }
+  [data-rider=bare] .leader { left: 47%; top: 17% }
+  .tag { padding: .8em; font-size: clamp(8px,2.1vw,12px) }
+  .hero-tools { width: 100%; justify-content: space-between }
+  .rider-switch, .hero-tools .view-link { font-size: 10px; letter-spacing: .03em; white-space: nowrap }
+  .rider-switch button { padding-inline: .95em }
+  .rider-switch .loop { padding: 0; width: 34px }
+  .hero-tools .view-link { padding: 0 1.2em; min-height: 48px; gap: .7em }
+  .hero-tools .view-link svg:last-child { display: none }
+}
+@media(max-width: 360px) {
+  .leader { left: 34%; width: 12% }
+  .rider-switch, .hero-tools .view-link { font-size: 9px; letter-spacing: 0 }
+  .rider-switch button { padding-inline: .8em }
+  .rider-switch .loop { padding: 0; width: 32px }
+}

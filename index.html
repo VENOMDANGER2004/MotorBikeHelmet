@@ -9,6 +9,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fd4002" />
     <meta name="description" content="Check a photo, video or live camera for motorcycle helmets with EdgeTrack. Run a two-view helmet detector locally in your browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EdgeTrack" />
+    <meta property="og:title" content="EdgeTrack — Motorcycle Helmet Detection" />
+    <meta property="og:description" content="Check riders for helmets in photos, videos and live camera feeds. Everything runs in your browser." />
+    <meta property="og:url" content="https://edgetrack-helmet.vercel.app/" />
+    <meta property="og:image" content="https://edgetrack-helmet.vercel.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A scan line crosses a motorcycle rider, showing him with and without a helmet" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://edgetrack-helmet.vercel.app/" />
     <style>html{background:#fd4002}body{margin:0}.boot{display:grid;place-items:center;min-height:100svh}.boot img{width:64px}</style>
@@ -17,6 +27,7 @@
     <title>EdgeTrack — Motorcycle Helmet Detection</title>
   </head>
   <body>
+    <noscript>EdgeTrack runs its helmet detector in your browser and needs JavaScript.</noscript>
     <div id="root"><div class="boot" role="status"><img src="/mark.svg" alt="Loading EdgeTrack" /></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

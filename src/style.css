@@ -43,7 +43,7 @@ svg { flex-shrink: 0 }
   position: absolute; inset: 0; content: ''; pointer-events: none;
   background: url(/grain.svg); mix-blend-mode: multiply; opacity: .24; z-index: 2;
 }
-header, footer, .actions, .logo, .pill, nav, .demo, .scroll, .view-link, .hero-base, .eyebrow, .tag, footer a {
+header, footer, .actions, .logo, .pill, nav, .demo, .scroll, .view-link, .hero-base, .eyebrow, footer a {
   display: flex;
   align-items: center;
 }
@@ -113,45 +113,6 @@ h1 { font-size: min(11.45vw, max(17.5svh,115px)); margin: .19em 0 .16em -.024em 
 .circle { display: grid; width: 2.5em; aspect-ratio: 1; transition: .25s }
 .demo svg { margin-left: 2px }
 .demo:hover .circle, .scroll:hover .circle { background: var(--ink); border-color: var(--ink); color: var(--orange) }
-.portrait {
-  position: absolute;
-  width: clamp(50vw, 85svh, 55vw);
-  height: min(56vw, 96%);
-  right: 0;
-  bottom: 0;
-  user-select: none;
-  pointer-events: none;
-}
-.portrait img, .scan { display: block; width: 100%; height: 100%; position: absolute; inset: 0 }
-.portrait img {
-  mask-image: linear-gradient(90deg,transparent,#000 4%),linear-gradient(transparent,#000 .75%);
-  mask-composite: intersect;
-}
-.scan { clip-path: polygon(0 0,100% 0,100% var(--scan),0 calc(var(--scan) - 8%)) }
-.scan img { clip-path:polygon(5% 36%,8% 24%,16% 13%,27% 5%,40% 1%,55% 2%,67% 7%,89% 10%,79% 22%,76% 43%,70% 48%,75% 53%,83% 54%,93% 57%,100% 62%,100% 100%,32% 100%,34% 89%,46% 75%,39% 68%,19% 79%,10% 69%); filter: grayscale(1) invert(1) contrast(1.25); opacity: .68; mix-blend-mode: luminosity }
-.reticle {
-  position: absolute;
-  color: var(--cream);
-  inset: 5% 10% 20% 5%;
-  animation: lock-on .45s .16s both;
-}
-@keyframes lock-on { from { opacity:0; transform:scale(1.15) } to { opacity:1; transform:scale(1) } }
-.reticle i { position: absolute; width: 5%; aspect-ratio: 1; border: solid currentColor; border-width: 3px 0 0 3px }
-.reticle i:nth-child(2) { right:0; transform: rotate(90deg) }
-.reticle i:nth-child(3) { bottom:0; transform: rotate(-90deg) }
-.reticle i:nth-child(4) { bottom:0; right:0; transform: rotate(180deg) }
-.leader { position: absolute; top: 39%; left: 47%; width: 23%; height: 14% }
-.leader svg { width: 100%; height: 100% }
-.leader b {
-  position: absolute; left:0; bottom:0; width: 9px; aspect-ratio:1; border-radius:50%;
-  background: currentColor; transform: translate(-50%,50%); outline: 1px solid #fff9; outline-offset: 5px;
-}
-.tag {
-  position: absolute; left:100%; top: 0; transform: translateY(-50%);
-  white-space: nowrap; background: #11110fe8; border:1px solid #ffffff85;
-  padding: .85em 1.1em; border-radius: 5px; gap: .8em; font-size: clamp(10px,.8vw,14px);
-}
-.tag em { width: .72em; aspect-ratio: 1; border-radius: 50%; background: #afff5e; box-shadow: 0 0 12px #a1eb55a1 }
 .hero-base {
   position: absolute; inset: auto var(--pad) clamp(24px,4svh,56px);
   justify-content: space-between; z-index: 1;
@@ -184,9 +145,7 @@ footer a { gap: 8px }
 @media(max-aspect-ratio: 6/5) and (min-width: 761px) {
   .hero { min-height: 0 }
   .hero-body { min-height: max(73vw,650px); padding-bottom: 13vw }
-  .portrait { width: 54vw; height: 64vw }
   .hero-copy p { width: 41vw }
-  .leader { width: 17% }
   .method { gap: 2vw }
 }
 @media(min-width: 761px) and (max-width: 875px) {
@@ -217,16 +176,9 @@ footer a { gap: 8px }
   .actions { margin-top: 21px; gap: 5vw }
   .demo { gap:.55em }
   .demo .circle { width:2.38em }
-  .portrait { order: 1; width: 92%; height: auto; aspect-ratio: 1; position: relative; margin: 24px 0 0 auto; transform: none!important }
-  .leader { left: 41%; width: 20%; top: 41% }
-  .tag { padding: .8em; font-size: clamp(8px,2.1vw,12px) }
   .hero-base { bottom: 18px }
-  .scroll,.view-link { font-size: 9px }
-  .scroll { max-width: 28vw }
-  .scroll .circle { flex-shrink:0 }
-  .view-link { padding: .8em 1.2em }
+  .scroll { display: none }
   .view-link svg { width: 16px }
-  .reticle i { border-width: 2px 0 0 2px }
   .method { grid-template-columns: 1fr; gap: 32px }
   .section { padding-block: 54px }
   h2 { font-size: 13vw }
@@ -259,7 +211,6 @@ footer a { gap: 8px }
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
   .hero::after, .method::after { mix-blend-mode: normal; opacity: .05 }
-  .scan img { filter: invert(1); mix-blend-mode: normal; opacity: .28 }
 }
 
 .step p a { font-weight:800; text-decoration:underline; white-space:nowrap }

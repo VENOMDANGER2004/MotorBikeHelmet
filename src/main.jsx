@@ -1,10 +1,11 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useLayoutEffect, useState, useRef, lazy, Suspense } from 'react'
-import { LazyMotion, domAnimation, MotionConfig, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { LazyMotion, domAnimation, MotionConfig, useReducedMotion } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { ArrowUpRight, ArrowDown, ArrowUp, Github, Menu, X, Play, Box, Plus, Minus } from 'lucide-react'
 import Magnet from './components/Magnet'
 import Detector from './components/Detector'
+import { useRiderScan, RiderScan, RiderControls } from './components/RiderScan'
 import VideoDemo, { playDemo } from './components/VideoDemo'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -51,28 +52,11 @@ function Header() {
 function Hero({ runDemo }) {
   const section = useRef(null)
   const reduced = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '15%'])
-  const scan = useTransform(scrollYProgress, [0.01, 0.65], ['0%', '110%'])
+  const scan = useRiderScan()
   return <section id="overview" ref={section} className="hero">
     <Header/>
     <div className="hero-body">
-      <motion.div className="portrait" aria-hidden="true" style={reduced ? {} : { y }}
-        initial={reduced ? false : { clipPath: 'inset(0 0 0 26%)' }}
-        animate={{ clipPath: 'inset(0 0 0 0%)' }} transition={{ duration: 0.48, ease }}>
-        <img src="/rider.webp" srcSet="/rider-small.webp 800w, /rider.webp 1254w" sizes="(max-width: 760px) 92vw, 55vw" width="1254" height="1254" alt="" fetchPriority="high"/>
-        {!reduced && <motion.div className="scan" style={{ '--scan': scan }}><img src="/rider.webp" srcSet="/rider-small.webp 800w, /rider.webp 1254w" sizes="(max-width: 760px) 92vw, 55vw" alt=""/></motion.div>}
-        <div className="reticle">
-          <i/><i/><i/><i/>
-          <div className="leader">
-            <svg viewBox="0 0 175 72" fill="none" stroke="currentColor" preserveAspectRatio="none">
-              <path d="M 0 71 L 71 1 H 175" vectorEffect="non-scaling-stroke"/>
-            </svg>
-            <b/>
-            <span className="tag mono"><em/>Helmet detected</span>
-          </div>
-        </div>
-      </motion.div>
+      <RiderScan scan={scan} section={section}/>
       <div className="hero-copy">
         <div className="eyebrow mono"><span className="stripes"/>Motorcycle safety AI</div>
         <h1>{['Helmet', 'Detection'].map((word, i) => <span className="line" key={word}>
@@ -91,7 +75,10 @@ function Hero({ runDemo }) {
       </div>
       <div className="hero-base">
         <a className="scroll mono" href="#detector"><span className="circle"><ArrowDown size={17}/></span> Scroll to explore</a>
-        <a className="view-link mono" href="#how"><Box size={21}/> 3D view <ArrowUpRight size={16}/></a>
+        <div className="hero-tools">
+          <RiderControls scan={scan}/>
+          <a className="view-link mono" href="#how"><Box size={21}/> 3D view <ArrowUpRight size={16}/></a>
+        </div>
       </div>
     </div>
   </section>

@@ -6,7 +6,7 @@
 * [React Bits Magnet](https://github.com/DavidHDev/react-bits/blob/b00cef80adb56762db207caf80dece9e4768de61/src/content/Animations/Magnet/Magnet.jsx) by David Haz. Included in this application under [MIT + Commons Clause](docs/licenses/React-Bits.md). No standalone redistribution of the component.
 * [React](https://github.com/facebook/react), [Motion](https://github.com/motiondivision/motion), [Lenis](https://github.com/darkroomengineering/lenis), [Three.js](https://github.com/mrdoob/three.js) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) are MIT licensed. [Lucide](https://lucide.dev/license) supplies interface icons.
 * Fonts are self-hosted using Fontsource. See the license texts for [Anton](docs/licenses/Anton.txt), [Manrope](docs/licenses/Manrope.txt) and [IBM Plex Mono](docs/licenses/IBM-Plex-Mono.txt).
-* The rider portrait and two-rider example are AI-generated illustrations created for this project. Neither was used for training or benchmark results. The rotating helmet is an original parametric mesh with custom shaders.
+* The rider portrait and two-rider example are AI-generated illustrations created for this project. Neither was used for training or benchmark results. In the no-helmet version of the portrait (`public/rider-bare.webp`), the head was generated from a text prompt with [Pollinations.ai](https://pollinations.ai/), enlarged with [Upscayl](https://github.com/upscayl/upscayl)'s Standard 4x model, then graded and composited onto the original illustration. The person is fictional. Pollinations states that model licences vary, so verify the terms before commercial use of that picture. The rotating helmet is an original parametric mesh with custom shaders.
 
 ## Models and data
 
